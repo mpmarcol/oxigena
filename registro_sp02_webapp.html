@@ -1,0 +1,2311 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Registro SP02" />
+  <meta name="description" content="Carga rápida de mediciones SP02 por turno con sincronización a Google Drive." />
+  <title>Registro SP02</title>
+
+  <!-- Fuente Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overscroll-behavior-y: none;
+    }
+    input[type="date"] {
+      color-scheme: dark;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeInUp {
+      animation: fadeInUp 0.2s ease-out forwards;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shake 0.3s ease-in-out;
+    }
+    /* Estilo de tabla Google Sheets oscuro */
+    .sheets-table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+    .sheets-table th,
+    .sheets-table td {
+      border: 1px solid #3f3f46;
+    }
+    .sheets-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background-color: #09090b;
+      border-bottom: 2px solid #ffffff;
+    }
+    .sheets-day-divider td {
+      border-top: 2px solid #a1a1aa;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3f3f46;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-black text-white flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+
+  <!-- ===================================================================== -->
+  <!-- ENCABEZADO SUPERIOR                                                   -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-black/90 backdrop-blur-md border-b border-neutral-800 px-4 py-3">
+    <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/40 flex items-center justify-center shrink-0">
+          <span class="text-emerald-400 font-extrabold text-xs tracking-tight">O₂</span>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base font-extrabold tracking-tight text-white leading-tight truncate">Registro SP02</h1>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="sync-dot" class="w-1.5 h-1.5 rounded-full bg-neutral-500 shrink-0"></span>
+            <p id="sync-status-text" class="text-[11px] text-neutral-400 truncate">Listo para cargar</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Botón Instalar PWA -->
+        <button
+          id="btn-install-pwa"
+          type="button"
+          class="hidden items-center gap-1 px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-all"
+          title="Instalar app en el celular"
+        >
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          <span>Instalar</span>
+        </button>
+
+        <!-- Botón Ayuda PWA -->
+        <button
+          id="btn-pwa-help"
+          type="button"
+          class="p-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 active:scale-95 border border-neutral-800 text-neutral-400 hover:text-white transition-all"
+          aria-label="Cómo instalar la app"
+          title="Cómo instalar en Chrome"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </button>
+
+        <!-- Botón Historial / Admin (Protegido) -->
+        <button
+          id="btn-open-history"
+          type="button"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-neutral-900 hover:bg-neutral-800 active:scale-95 border border-neutral-700 text-neutral-200 text-xs font-bold transition-all"
+        >
+          <svg class="w-3.5 h-3.5 text-neutral-400" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+          <span>Historial</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- FORMULARIO PRINCIPAL (SIN VISUALIZACIÓN DE HISTORIAL PREVIO)          -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 w-full max-w-md mx-auto px-4 pt-4 pb-10">
+    <form id="sp02-form" class="space-y-3.5" novalidate>
+
+      <!-- 1. FECHA (CON AÑO DD/MM/AAAA) -->
+      <section class="bg-[#121212] border border-neutral-800 rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label for="input-date" class="text-xs font-bold uppercase tracking-wider text-neutral-400">
+            1. Fecha
+          </label>
+          <span id="date-ddmm-badge" class="px-2.5 py-0.5 rounded-lg bg-neutral-800 border border-neutral-700 text-xs font-bold text-white tracking-wide">
+            --/--/----
+          </span>
+        </div>
+        <input
+          id="input-date"
+          type="date"
+          required
+          class="w-full bg-[#0a0a0a] border border-neutral-700 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 rounded-xl px-4 py-3 text-base font-semibold text-white outline-none transition-all"
+        />
+      </section>
+
+      <!-- 2. TURNO (3 BOTONES PRESELECCIONADOS POR RANGO HORARIO) -->
+      <section class="bg-[#121212] border border-neutral-800 rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-neutral-400">
+            2. Turno
+          </span>
+          <span id="shift-auto-hint" class="text-[11px] text-emerald-400 font-medium">
+            Preseleccionado por horario
+          </span>
+        </div>
+        <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Seleccionar turno">
+          <button
+            type="button"
+            data-shift="Mañana"
+            role="radio"
+            aria-checked="false"
+            class="shift-btn flex flex-col items-center justify-center py-3 px-2 rounded-xl border bg-[#0a0a0a] border-neutral-800 text-neutral-400 hover:border-neutral-600 active:scale-95 transition-all"
+          >
+            <span class="text-sm font-bold leading-tight">Mañana</span>
+            <span class="text-[11px] opacity-75 mt-0.5">06 a 14</span>
+          </button>
+          <button
+            type="button"
+            data-shift="Tarde"
+            role="radio"
+            aria-checked="false"
+            class="shift-btn flex flex-col items-center justify-center py-3 px-2 rounded-xl border bg-[#0a0a0a] border-neutral-800 text-neutral-400 hover:border-neutral-600 active:scale-95 transition-all"
+          >
+            <span class="text-sm font-bold leading-tight">Tarde</span>
+            <span class="text-[11px] opacity-75 mt-0.5">14 a 22</span>
+          </button>
+          <button
+            type="button"
+            data-shift="Noche"
+            role="radio"
+            aria-checked="false"
+            class="shift-btn flex flex-col items-center justify-center py-3 px-2 rounded-xl border bg-[#0a0a0a] border-neutral-800 text-neutral-400 hover:border-neutral-600 active:scale-95 transition-all"
+          >
+            <span class="text-sm font-bold leading-tight">Noche</span>
+            <span class="text-[11px] opacity-75 mt-0.5">22 a 06</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. MEDICIÓN SP02 CON BOTONES - / + Y VALOR 96 POR DEFECTO -->
+      <section class="bg-[#121212] border border-neutral-800 rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <label for="input-sp02" class="text-xs font-bold uppercase tracking-wider text-neutral-400">
+            3. Medición SP02
+          </label>
+          <span class="text-[11px] text-neutral-500 font-medium">Rango: 50% – 100%</span>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button
+            id="btn-sp02-minus"
+            type="button"
+            aria-label="Restar 1 a SP02"
+            class="w-14 h-14 shrink-0 rounded-xl bg-neutral-900 hover:bg-neutral-800 active:scale-95 border border-neutral-700 text-white text-2xl font-extrabold flex items-center justify-center transition-all select-none"
+          >
+            −
+          </button>
+
+          <div class="relative flex-1 flex items-center">
+            <input
+              id="input-sp02"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="3"
+              value="96"
+              placeholder="96"
+              autocomplete="off"
+              required
+              class="w-full h-14 bg-[#0a0a0a] border border-neutral-700 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 rounded-xl pl-3 pr-10 text-3xl font-extrabold text-white placeholder-neutral-700 tracking-wider text-center outline-none transition-all"
+            />
+            <span class="absolute right-3.5 text-xl font-bold text-neutral-400 pointer-events-none select-none">%</span>
+          </div>
+
+          <button
+            id="btn-sp02-plus"
+            type="button"
+            aria-label="Sumar 1 a SP02"
+            class="w-14 h-14 shrink-0 rounded-xl bg-neutral-900 hover:bg-neutral-800 active:scale-95 border border-neutral-700 text-white text-2xl font-extrabold flex items-center justify-center transition-all select-none"
+          >
+            +
+          </button>
+        </div>
+      </section>
+
+      <!-- 4. GENERADOR DE OBSERVACIÓN POR BOTONES -->
+      <section class="bg-[#121212] border border-neutral-800 rounded-2xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-neutral-400">
+            4. Observación (Opcional)
+          </span>
+          <button
+            id="btn-clear-obs"
+            type="button"
+            class="text-xs font-semibold text-neutral-400 hover:text-white px-2.5 py-1 rounded-lg bg-neutral-900 border border-neutral-800 active:scale-95 transition-all"
+          >
+            Limpiar
+          </button>
+        </div>
+
+        <!-- Grupo 1: Posición -->
+        <div class="space-y-2">
+          <p class="text-[11px] font-semibold text-neutral-400 uppercase tracking-wide">Posición</p>
+          <div id="main-pos-chips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Grupo 2: Soporte / Accesorio -->
+        <div class="space-y-2 pt-2 border-t border-neutral-800/80">
+          <p class="text-[11px] font-semibold text-neutral-400 uppercase tracking-wide">Soporte / Accesorio</p>
+          <div id="main-sup-chips" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- Resultado editable en vivo -->
+        <div class="space-y-1.5 pt-1">
+          <label for="input-obs" class="text-[11px] font-semibold text-neutral-400">
+            Observación generada (editable)
+          </label>
+          <textarea
+            id="input-obs"
+            rows="2"
+            placeholder="Tocá los botones de arriba o escribí aquí..."
+            class="w-full bg-[#0a0a0a] border border-neutral-700 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-neutral-600 outline-none resize-none transition-all"
+          ></textarea>
+        </div>
+      </section>
+
+      <!-- 5. CÓDIGO DE USUARIO (MÍNIMO 3 DÍGITOS, GUARDADO EN CACHÉ) -->
+      <section class="bg-[#121212] border border-neutral-800 rounded-2xl p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <label for="input-user-code" class="text-xs font-bold uppercase tracking-wider text-neutral-400">
+            5. Código de usuario
+          </label>
+          <div id="cached-user-badge" class="hidden items-center gap-1.5">
+            <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-[11px] font-semibold text-emerald-300">
+              Guardado en este dispositivo
+            </span>
+            <button
+              id="btn-change-user"
+              type="button"
+              class="text-[11px] font-bold text-neutral-300 underline underline-offset-2 hover:text-white px-1 py-0.5"
+            >
+              Cambiar
+            </button>
+          </div>
+        </div>
+        <input
+          id="input-user-code"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          placeholder="Ej: 101 (mín. 3 dígitos)"
+          autocomplete="off"
+          required
+          class="w-full bg-[#0a0a0a] border border-neutral-700 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 rounded-xl px-4 py-3 text-xl font-extrabold text-white placeholder-neutral-600 tracking-[0.25em] text-center outline-none transition-all disabled:opacity-70"
+        />
+        <p class="text-[11px] text-neutral-500 text-center">
+          Mínimo 3 dígitos numéricos. Debe estar habilitado por el administrador.
+        </p>
+      </section>
+
+      <!-- Mensaje de error del formulario -->
+      <div id="form-error-box" class="hidden rounded-xl bg-red-500/15 border border-red-500/40 px-4 py-3 text-xs font-semibold text-red-300 text-center"></div>
+
+      <!-- Botón principal -->
+      <button
+        type="submit"
+        class="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-neutral-950 font-extrabold text-base tracking-wide shadow-lg shadow-emerald-500/20 transition-all"
+      >
+        Revisar y guardar
+      </button>
+    </form>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- TOAST DE CONFIRMACIÓN                                                 -->
+  <!-- ===================================================================== -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden max-w-sm w-[calc(100%-2rem)] bg-neutral-900 border border-emerald-500/50 rounded-2xl px-4 py-3 shadow-2xl items-center gap-3 animate-fadeInUp"
+    role="status"
+    aria-live="polite"
+  >
+    <div class="w-8 h-8 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+    </div>
+    <div class="min-w-0">
+      <p id="toast-title" class="text-sm font-bold text-white leading-tight"></p>
+      <p id="toast-subtitle" class="text-xs text-neutral-400 truncate mt-0.5"></p>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: VISTA PREVIA (PREVIEW) ANTES DE GUARDAR                        -->
+  <!-- ===================================================================== -->
+  <div
+    id="preview-modal"
+    class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="preview-modal-title"
+  >
+    <div class="w-full max-w-sm bg-[#121212] border border-neutral-700 rounded-2xl p-5 shadow-2xl space-y-4 animate-fadeInUp">
+      <div>
+        <h2 id="preview-modal-title" class="text-base font-extrabold text-white">Vista previa del registro</h2>
+        <p class="text-xs text-neutral-400 mt-0.5">Verificá que los datos sean correctos antes de guardar.</p>
+      </div>
+
+      <div class="bg-[#0a0a0a] border border-neutral-800 rounded-xl divide-y divide-neutral-800 text-sm">
+        <div class="flex items-center justify-between px-3.5 py-2.5">
+          <span class="text-neutral-400 font-medium">Fecha</span>
+          <span id="prev-date" class="font-bold text-white">--/--/----</span>
+        </div>
+        <div class="flex items-center justify-between px-3.5 py-2.5">
+          <span class="text-neutral-400 font-medium">Turno</span>
+          <span id="prev-shift" class="font-bold text-white">—</span>
+        </div>
+        <div class="flex items-center justify-between px-3.5 py-2.5">
+          <span class="text-neutral-400 font-medium">SP02</span>
+          <span id="prev-sp02" class="font-extrabold text-emerald-400 text-base">—</span>
+        </div>
+        <div class="flex flex-col gap-1 px-3.5 py-2.5">
+          <span class="text-neutral-400 font-medium text-xs">Observación</span>
+          <span id="prev-obs" class="font-semibold text-neutral-200 text-sm break-words">—</span>
+        </div>
+        <div class="flex items-center justify-between px-3.5 py-2.5">
+          <span class="text-neutral-400 font-medium">Operador</span>
+          <span id="prev-user" class="font-bold text-white">—</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button
+          id="btn-preview-back"
+          type="button"
+          class="py-3 px-3 rounded-xl bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-neutral-200 font-bold text-sm transition-all"
+        >
+          Volver a editar
+        </button>
+        <button
+          id="btn-preview-confirm"
+          type="button"
+          class="py-3 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-neutral-950 font-extrabold text-sm transition-all"
+        >
+          Confirmar y guardar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CONSULTA SÍ / NO DE SOBREESCRITURA                             -->
+  <!-- ===================================================================== -->
+  <div
+    id="overwrite-modal"
+    class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="overwrite-modal-title"
+  >
+    <div class="w-full max-w-sm bg-[#121212] border border-amber-500/50 rounded-2xl p-5 shadow-2xl space-y-4 animate-fadeInUp">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center shrink-0 text-amber-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+        </div>
+        <h2 id="overwrite-modal-title" class="text-base font-bold text-white">Registro existente</h2>
+      </div>
+      <p id="overwrite-message" class="text-sm text-neutral-300 leading-relaxed">
+        Ya existe un registro para este día y turno. ¿Desea sobreescribirlo?
+      </p>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button
+          id="btn-overwrite-no"
+          type="button"
+          class="py-3 px-3 rounded-xl bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-neutral-200 font-bold text-sm transition-all"
+        >
+          No, cancelar
+        </button>
+        <button
+          id="btn-overwrite-yes"
+          type="button"
+          class="py-3 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-neutral-950 font-extrabold text-sm transition-all"
+        >
+          Sí, sobreescribir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: AUTENTICACIÓN PARA PANEL ADMIN / HISTORIAL                     -->
+  <!-- ===================================================================== -->
+  <div
+    id="auth-modal"
+    class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="auth-modal-title"
+  >
+    <div id="auth-modal-card" class="w-full max-w-sm bg-[#121212] border border-neutral-700 rounded-2xl p-5 shadow-2xl space-y-4 animate-fadeInUp">
+      <div class="flex items-center justify-between">
+        <h2 id="auth-modal-title" class="text-base font-bold text-white">Acceso restringido</h2>
+        <button
+          id="btn-close-auth"
+          type="button"
+          class="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800"
+          aria-label="Cerrar"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p class="text-xs text-neutral-400 leading-relaxed">
+        Ingresá el código de administrador de 5 dígitos para ver el historial, corregir registros y gestionar los accesos.
+      </p>
+      <form id="auth-form" class="space-y-3" novalidate>
+        <input
+          id="input-admin-code"
+          type="password"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="5"
+          placeholder="•••••"
+          autocomplete="off"
+          class="w-full bg-[#0a0a0a] border border-neutral-700 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20 rounded-xl px-4 py-3.5 text-2xl font-bold text-white tracking-[0.45em] text-center outline-none transition-all"
+        />
+        <p id="auth-error-msg" class="hidden text-xs font-semibold text-red-400 text-center">
+          Código incorrecto. Intentá nuevamente.
+        </p>
+        <button
+          type="submit"
+          class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-neutral-950 font-extrabold text-sm transition-all"
+        >
+          Ingresar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: PANEL ADMINISTRADOR (HISTORIAL / ACCESOS / DRIVE BACKUP)       -->
+  <!-- ===================================================================== -->
+  <div
+    id="admin-modal"
+    class="fixed inset-0 z-40 bg-black hidden flex-col"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="admin-modal-title"
+  >
+    <!-- Header del panel admin -->
+    <div class="shrink-0 bg-[#0d0d0d] border-b border-neutral-800 px-3 py-3 space-y-2.5">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h2 id="admin-modal-title" class="text-sm font-extrabold text-white truncate">Panel Administrador</h2>
+          <p id="admin-subtitle" class="text-[11px] text-neutral-400 truncate">Historial estilo Google Sheets</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="btn-export-csv"
+            type="button"
+            class="px-2.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition-all"
+          >
+            Exportar CSV
+          </button>
+          <button
+            id="btn-close-admin"
+            type="button"
+            class="px-3 py-2 rounded-xl bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-white text-xs font-bold transition-all"
+          >
+            Cerrar
+          </button>
+        </div>
+      </div>
+
+      <!-- Pestañas del Panel Admin -->
+      <div class="max-w-3xl mx-auto grid grid-cols-3 gap-1.5 bg-neutral-900/90 p-1 rounded-xl border border-neutral-800">
+        <button
+          id="tab-btn-history"
+          type="button"
+          class="admin-tab-btn py-2 px-2 rounded-lg text-xs font-bold bg-emerald-500 text-neutral-950 transition-all"
+        >
+          Historial
+        </button>
+        <button
+          id="tab-btn-access"
+          type="button"
+          class="admin-tab-btn py-2 px-2 rounded-lg text-xs font-bold text-neutral-400 hover:text-white transition-all"
+        >
+          Accesos
+        </button>
+        <button
+          id="tab-btn-drive"
+          type="button"
+          class="admin-tab-btn py-2 px-2 rounded-lg text-xs font-bold text-neutral-400 hover:text-white transition-all"
+        >
+          Drive / Backup
+        </button>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 1: HISTORIAL (MIRAR HACIA ARRIBA) -->
+    <div id="tab-panel-history" class="flex-1 overflow-y-auto bg-black">
+      <div class="max-w-3xl mx-auto p-2 sm:p-4">
+        <!-- Barra de estado de lectura desde Drive -->
+        <div class="flex items-center justify-between gap-2 mb-2.5 px-2.5 py-2 rounded-xl bg-[#121212] border border-neutral-800">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="history-drive-dot" class="w-2 h-2 rounded-full bg-neutral-500 shrink-0"></span>
+            <p id="history-drive-status" class="text-[11px] text-neutral-300 truncate">Mostrando datos locales</p>
+          </div>
+          <button
+            id="btn-refresh-drive"
+            type="button"
+            class="px-2.5 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-[11px] font-bold text-emerald-300 shrink-0 transition-all disabled:opacity-50"
+          >
+            Sincronizar Drive
+          </button>
+        </div>
+
+        <div id="history-empty-state" class="hidden py-16 text-center space-y-2">
+          <p class="text-sm font-bold text-neutral-300">Todavía no hay registros guardados.</p>
+          <p class="text-xs text-neutral-500">Los datos que cargues aparecerán aquí en formato de planilla.</p>
+        </div>
+
+        <div id="history-table-wrapper" class="overflow-x-auto rounded-xl border border-neutral-700 bg-black">
+          <table class="sheets-table text-center text-xs sm:text-sm">
+            <thead>
+              <tr class="text-white font-extrabold tracking-wide">
+                <th class="py-2.5 px-2 w-[90px]">Fecha</th>
+                <th class="py-2.5 px-2 w-[74px]">Turno</th>
+                <th class="py-2.5 px-2 w-[64px]">SP02</th>
+                <th class="py-2.5 px-2 text-left">Observación</th>
+                <th class="py-2.5 px-2 w-[54px]">Op.</th>
+                <th class="py-2.5 px-2 w-[72px]">Acción</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody" class="bg-black text-white"></tbody>
+          </table>
+        </div>
+        <p class="text-[11px] text-neutral-500 text-center mt-3 mb-6">
+          ↑ Deslizá hacia arriba para consultar días anteriores.
+        </p>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 2: GESTIÓN DE ACCESOS (LISTA BLANCA DE CÓDIGOS 3+ DÍGITOS) -->
+    <div id="tab-panel-access" class="hidden flex-1 overflow-y-auto bg-black">
+      <div class="max-w-md mx-auto p-4 space-y-4">
+        <div class="bg-[#121212] border border-neutral-800 rounded-2xl p-4 space-y-3">
+          <div>
+            <h3 class="text-sm font-extrabold text-white">Agregar código habilitado</h3>
+            <p class="text-xs text-neutral-400 mt-0.5">
+              Solo los códigos de esta lista pueden guardar mediciones. Mínimo 3 dígitos numéricos.
+            </p>
+          </div>
+          <form id="access-add-form" class="space-y-2.5" novalidate>
+            <div class="grid grid-cols-2 gap-2">
+              <input
+                id="input-new-access-code"
+                type="text"
+                inputmode="numeric"
+                pattern="[0-9]*"
+                placeholder="Código (ej: 105)"
+                autocomplete="off"
+                class="bg-[#0a0a0a] border border-neutral-700 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none"
+              />
+              <input
+                id="input-new-access-label"
+                type="text"
+                maxlength="24"
+                placeholder="Nombre / Alias (opc.)"
+                autocomplete="off"
+                class="bg-[#0a0a0a] border border-neutral-700 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-sm text-white outline-none"
+              />
+            </div>
+            <p id="access-form-error" class="hidden text-xs font-semibold text-red-400"></p>
+            <button
+              type="submit"
+              class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-neutral-950 font-extrabold text-xs transition-all"
+            >
+              Habilitar código
+            </button>
+          </form>
+        </div>
+
+        <div class="bg-[#121212] border border-neutral-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-white">Códigos autorizados</h3>
+            <span id="access-count-badge" class="px-2 py-0.5 rounded-md bg-neutral-800 text-[11px] font-bold text-neutral-300">0</span>
+          </div>
+          <div id="access-list" class="divide-y divide-neutral-800"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PESTAÑA 3: SINCRONIZACIÓN CON GOOGLE DRIVE (SOLO LECTURA / GUÍA) -->
+    <div id="tab-panel-drive" class="hidden flex-1 overflow-y-auto bg-black">
+      <div class="max-w-lg mx-auto p-4 space-y-4">
+        <div class="bg-[#121212] border border-neutral-800 rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-white">Estado de Google Drive</h3>
+            <span id="drive-config-badge" class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold"></span>
+          </div>
+          <p class="text-xs text-neutral-400 leading-relaxed">
+            La dirección de destino está preconfigurada en el código y <strong class="text-neutral-200">no es editable desde la app</strong> por seguridad. Cada vez que se guarda o corrige un dato, se envía automáticamente a tu Google Apps Script, que:
+          </p>
+          <ul class="text-xs text-neutral-300 space-y-1.5 list-disc pl-4">
+            <li>Usa (o crea) la planilla <strong>registroSPO2</strong> en la raíz de tu Google Drive.</li>
+            <li>Genera antes una copia de seguridad en la carpeta <strong>Backups_registroSPO2</strong> conservando siempre los <strong>últimos 5 backups</strong>.</li>
+            <li>Actualiza únicamente la fila del día y turno cargados (formato <strong>DD/MM/AAAA</strong>), <strong>sin borrar nunca</strong> los datos anteriores.</li>
+            <li>Al ingresar al historial como administrador, lee automáticamente toda la planilla desde Drive (validando el código de administrador).</li>
+          </ul>
+        </div>
+
+        <div class="bg-[#121212] border border-neutral-800 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-white">Script para Google Drive</h3>
+            <button
+              id="btn-copy-gas"
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-neutral-950 text-xs font-extrabold transition-all"
+            >
+              Copiar script
+            </button>
+          </div>
+          <p class="text-xs text-neutral-400 leading-relaxed">
+            1) Entrá a <span class="text-neutral-200 font-semibold">script.google.com</span> con tu cuenta.<br />
+            2) Pegá este código y hacé clic en <span class="text-neutral-200 font-semibold">Implementar &gt; Nueva implementación &gt; App web</span> (Ejecutar como: <em>Yo</em> / Quién tiene acceso: <em>Cualquier usuario</em>).<br />
+            3) Copiá la URL que te da Google y pegala en <code class="text-emerald-300">DRIVE_SYNC_URL_B64</code> (en Base64) dentro de este archivo HTML.
+          </p>
+          <pre id="gas-code-preview" class="bg-[#0a0a0a] border border-neutral-800 rounded-xl p-3 text-[11px] text-emerald-300 overflow-x-auto max-h-64 leading-relaxed"></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CONFIRMAR ELIMINACIÓN DE CÓDIGO DE ACCESO (SÍ / NO)            -->
+  <!-- ===================================================================== -->
+  <div
+    id="access-delete-modal"
+    class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="w-full max-w-sm bg-[#121212] border border-red-500/40 rounded-2xl p-5 shadow-2xl space-y-4 animate-fadeInUp">
+      <h3 class="text-base font-bold text-white">Revocar acceso</h3>
+      <p id="access-delete-msg" class="text-sm text-neutral-300"></p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btn-access-del-no" type="button" class="py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold text-sm">
+          No, mantener
+        </button>
+        <button id="btn-access-del-yes" type="button" class="py-2.5 rounded-xl bg-red-500 hover:bg-red-400 text-white font-extrabold text-sm">
+          Sí, quitar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CORREGIR REGISTRO (ADMINISTRADOR)                              -->
+  <!-- ===================================================================== -->
+  <div
+    id="admin-edit-modal"
+    class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-[#121212] border border-neutral-700 rounded-2xl p-5 shadow-2xl space-y-4 animate-fadeInUp">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-extrabold text-white">Corregir registro</h3>
+          <p id="edit-slot-label" class="text-xs text-emerald-400 font-semibold mt-0.5">—</p>
+        </div>
+        <button id="btn-close-admin-edit" type="button" class="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <form id="admin-edit-form" class="space-y-3.5" novalidate>
+        <!-- SP02 con - / + -->
+        <div class="space-y-1.5">
+          <label for="edit-sp02" class="text-xs font-bold uppercase text-neutral-400">Medición SP02 (%)</label>
+          <div class="flex items-center gap-2">
+            <button id="btn-edit-sp02-minus" type="button" class="w-12 h-12 rounded-xl bg-neutral-900 border border-neutral-700 text-xl font-extrabold text-white">−</button>
+            <input
+              id="edit-sp02"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="3"
+              class="flex-1 h-12 bg-[#0a0a0a] border border-neutral-700 focus:border-emerald-400 rounded-xl text-2xl font-extrabold text-white text-center outline-none"
+            />
+            <button id="btn-edit-sp02-plus" type="button" class="w-12 h-12 rounded-xl bg-neutral-900 border border-neutral-700 text-xl font-extrabold text-white">+</button>
+          </div>
+        </div>
+
+        <!-- Observación con chips -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="edit-obs" class="text-xs font-bold uppercase text-neutral-400">Observación</label>
+            <button id="btn-clear-edit-obs" type="button" class="text-[11px] font-semibold text-neutral-400 hover:text-white">Limpiar</button>
+          </div>
+          <div id="edit-pos-chips" class="flex flex-wrap gap-1.5"></div>
+          <div id="edit-sup-chips" class="flex flex-wrap gap-1.5 pt-1 border-t border-neutral-800"></div>
+          <textarea
+            id="edit-obs"
+            rows="2"
+            class="w-full bg-[#0a0a0a] border border-neutral-700 focus:border-emerald-400 rounded-xl px-3 py-2 text-sm text-white outline-none resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Operador -->
+        <div class="space-y-1.5">
+          <label for="edit-user" class="text-xs font-bold uppercase text-neutral-400">Código de operador</label>
+          <input
+            id="edit-user"
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            class="w-full bg-[#0a0a0a] border border-neutral-700 focus:border-emerald-400 rounded-xl px-3 py-2.5 text-base font-bold text-white text-center outline-none"
+          />
+        </div>
+
+        <p id="admin-edit-error" class="hidden text-xs font-semibold text-red-400 text-center"></p>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-1">
+          <button id="btn-cancel-admin-edit" type="button" class="py-3 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold text-sm">
+            Cancelar
+          </button>
+          <button type="submit" class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-neutral-950 font-extrabold text-sm">
+            Guardar cambio
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CONFIRMAR CORRECCIÓN SÍ / NO (ANTERIOR VS NUEVO)               -->
+  <!-- ===================================================================== -->
+  <div
+    id="admin-confirm-modal"
+    class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="w-full max-w-sm bg-[#121212] border border-amber-500/50 rounded-2xl p-5 shadow-2xl space-y-4 animate-fadeInUp">
+      <h3 class="text-base font-bold text-white">¿Confirmar corrección?</h3>
+      <div class="space-y-2 text-xs">
+        <div class="bg-[#0a0a0a] border border-neutral-800 rounded-xl p-3 space-y-1">
+          <p class="font-bold text-neutral-400 uppercase">Anterior</p>
+          <p id="confirm-old-summary" class="text-neutral-300"></p>
+        </div>
+        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3 space-y-1">
+          <p class="font-bold text-emerald-400 uppercase">Nuevo</p>
+          <p id="confirm-new-summary" class="text-white font-semibold"></p>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="btn-admin-confirm-no" type="button" class="py-2.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 text-neutral-200 font-bold text-sm">
+          No, volver
+        </button>
+        <button id="btn-admin-confirm-yes" type="button" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-neutral-950 font-extrabold text-sm">
+          Sí, corregir
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: AYUDA DE INSTALACIÓN PWA EN CHROME MÓVIL                       -->
+  <!-- ===================================================================== -->
+  <div
+    id="pwa-help-modal"
+    class="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm hidden items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="w-full max-w-sm bg-[#121212] border border-neutral-700 rounded-2xl p-5 shadow-2xl space-y-3.5 animate-fadeInUp">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Instalar en el celular</h3>
+        <button id="btn-close-pwa-help" type="button" class="p-1.5 rounded-lg text-neutral-400 hover:text-white hover:bg-neutral-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <ol class="text-xs text-neutral-300 space-y-2 list-decimal pl-4 leading-relaxed">
+        <li>Abrí esta página desde <strong>Google Chrome</strong> usando un enlace <strong>HTTPS</strong> (por ejemplo GitHub Pages, Netlify o Vercel).</li>
+        <li>Tocá el menú de <strong>tres puntos (⋮)</strong> arriba a la derecha.</li>
+        <li>Elegí <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.</li>
+      </ol>
+      <p class="text-[11px] text-neutral-400 bg-neutral-900 border border-neutral-800 rounded-xl p-3">
+        <strong>¿Por qué a veces no aparece "Instalar"?</strong> Chrome exige que la web se sirva por <strong>HTTPS</strong> (no funciona abriendo un archivo local <code class="text-neutral-300">file://</code> ni desde un visor interno de WhatsApp).
+      </p>
+      <button id="btn-pwa-help-ok" type="button" class="w-full py-2.5 rounded-xl bg-emerald-500 text-neutral-950 font-extrabold text-sm">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE LA APLICACIÓN                                               -->
+  <!-- ===================================================================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      // -------------------------------------------------------------------
+      // 1. CONFIGURACIÓN INTERNA Y CONSTANTES
+      // -------------------------------------------------------------------
+      const STORAGE_KEYS = {
+        USER_CODE: 'sp02_cached_user_code_v2',
+        RECORDS: 'sp02_sheet_records_v2',
+        ALLOWED_USERS: 'sp02_allowed_users_v2'
+      };
+
+      const SHIFTS = ['Mañana', 'Tarde', 'Noche'];
+
+      const POSITION_OPTIONS = [
+        'Rotado lateral derecho',
+        'Rotado lateral izquierdo',
+        'Decúbito',
+        'Decúbito dorsal',
+        'Sentado',
+        'Sentado a 45',
+        'Recostado a 180°'
+      ];
+
+      const SUPPORT_OPTIONS = [
+        'con BiPAP',
+        'sin BiPAP',
+        'con máscara de BiPAP',
+        'con TEEL'
+      ];
+
+      // Código de administrador cifrado mediante XOR (nunca en texto plano)
+      const ENC_ADMIN_BYTES = [108, 56, 120, 26, 89];
+      const ENC_ADMIN_KEY   = [91, 12, 77, 34, 109];
+
+      // URL del Google Apps Script Web App codificada en Base64 (no editable desde la UI).
+      // Para activarla, reemplazá el string vacío por btoa("https://script.google.com/macros/s/TU_ID/exec")
+      const DRIVE_SYNC_URL_B64 = 'aHR0cHM6Ly9zY3JpcHQuZ29vZ2xlLmNvbS9tYWNyb3Mvcy9BS2Z5Y2J3TklKQ0l4OXNOVG5XTExybFFGNXhkNU5HWklpSWQtODF5UUhMM0c2ajRNVmJfM2dSYlpacEJOZmliTmF4R19ITU1HZy9leGVj';
+
+      // Plantilla de Google Apps Script (Lectura protegida doGet + Escritura con 5 backups doPost)
+      const GAS_SCRIPT_TEMPLATE = [
+        '// Google Apps Script - Registro SP02 (Lectura protegida + Escritura con 5 backups)',
+        '// 1. Usa o crea la planilla "registroSPO2" en la raíz de tu Google Drive',
+        '// 2. doPost: guarda un backup en "Backups_registroSPO2" (máx 5) y actualiza solo la fila (Fecha DD/MM/AAAA + Turno)',
+        '// 3. doGet: valida el código de administrador y devuelve todo el historial de la planilla al celular',
+        '',
+        "const SHEET_NAME = 'registroSPO2';",
+        "const BACKUP_FOLDER_NAME = 'Backups_registroSPO2';",
+        'const MAX_BACKUPS = 5;',
+        "const SHIFTS = ['Mañana', 'Tarde', 'Noche'];",
+        '',
+        '// Validación cifrada del código de administrador (sin texto plano)',
+        'const ENC_ADMIN_BYTES = [108, 56, 120, 26, 89];',
+        'const ENC_ADMIN_KEY   = [91, 12, 77, 34, 109];',
+        '',
+        'function verifyAdminCode(input) {',
+        '  if (!input || input.length !== ENC_ADMIN_BYTES.length) return false;',
+        '  var diff = 0;',
+        '  for (var i = 0; i < ENC_ADMIN_BYTES.length; i++) {',
+        '    var decodedChar = ENC_ADMIN_BYTES[i] ^ ENC_ADMIN_KEY[i];',
+        '    diff |= (input.charCodeAt(i) ^ decodedChar);',
+        '  }',
+        '  return diff === 0;',
+        '}',
+        '',
+        '// LECTURA DEL HISTORIAL (solo con código de administrador válido)',
+        'function doGet(e) {',
+        '  try {',
+        "    var code = (e && e.parameter && e.parameter.code) ? String(e.parameter.code).trim() : '';",
+        '    if (!verifyAdminCode(code)) {',
+        "      return jsonResponse({ ok: false, error: 'No autorizado' });",
+        '    }',
+        '',
+        '    var ss = getOrCreateSpreadsheet();',
+        '    var sheet = ss.getSheets()[0];',
+        '    ensureHeader(sheet);',
+        '',
+        '    var values = sheet.getDataRange().getValues();',
+        '    var records = {};',
+        "    var lastValidISO = '';",
+        '',
+        '    for (var r = 1; r < values.length; r++) {',
+        '      var rawFecha = values[r][0];',
+        "      var turno = String(values[r][1] || '').trim();",
+        "      var rawSp02 = String(values[r][2] || '').trim();",
+        "      var obs = String(values[r][3] || '').trim();",
+        "      var operador = String(values[r][4] || '').trim();",
+        "      var actualizado = values[r][5] ? String(values[r][5]).trim() : '';",
+        '',
+        '      // Soporta celdas combinadas en Sheets donde Fecha solo figura en la primera fila del día',
+        '      var iso = parseSheetDateToISO(rawFecha);',
+        '      if (iso) {',
+        '        lastValidISO = iso;',
+        '      } else {',
+        '        iso = lastValidISO;',
+        '      }',
+        '',
+        '      if (!iso || SHIFTS.indexOf(turno) === -1) continue;',
+        '',
+        "      var sp02Clean = rawSp02.replace('%', '').trim();",
+        '      if (!sp02Clean && !obs && !operador) continue;',
+        '',
+        '      if (!records[iso]) records[iso] = {};',
+        '      records[iso][turno] = {',
+        '        sp02: sp02Clean,',
+        '        obs: obs,',
+        '        user: operador,',
+        '        timestamp: actualizado',
+        '      };',
+        '    }',
+        '',
+        '    return jsonResponse({ ok: true, records: records });',
+        '  } catch (err) {',
+        '    return jsonResponse({ ok: false, error: err.message });',
+        '  }',
+        '}',
+        '',
+        '// ESCRITURA / ACTUALIZACIÓN CON 5 BACKUPS ROTATIVOS',
+        'function doPost(e) {',
+        '  var lock = LockService.getScriptLock();',
+        '  lock.waitLock(20000);',
+        '  try {',
+        '    var data = JSON.parse(e.postData.contents);',
+        '    var ss = getOrCreateSpreadsheet();',
+        '',
+        '    // Crear backup antes de tocar la planilla y rotar (máx 5)',
+        '    createRollingBackup(ss.getId());',
+        '',
+        '    var sheet = ss.getSheets()[0];',
+        '    ensureHeader(sheet);',
+        '',
+        '    var targetISO = data.dateISO || parseSheetDateToISO(data.dateDDMMYYYY || data.dateDDMM);',
+        '    var fechaTexto = formatISOToDDMMYYYY(targetISO);',
+        '    var turno = data.shift;',
+        "    var sp02Text = data.sp02 ? (data.sp02 + '%') : '';",
+        "    var obs = data.obs || '';",
+        "    var operador = data.user || '';",
+        '    var actualizado = data.timestamp || new Date().toISOString();',
+        '',
+        '    var values = sheet.getDataRange().getValues();',
+        '    var targetRow = -1;',
+        "    var lastISO = '';",
+        '',
+        '    // Buscar si ya existe la fila para esa Fecha + Turno',
+        '    for (var r = 1; r < values.length; r++) {',
+        '      var rowISO = parseSheetDateToISO(values[r][0]);',
+        '      if (rowISO) lastISO = rowISO;',
+        '      else rowISO = lastISO;',
+        '',
+        "      var rowTurno = String(values[r][1] || '').trim();",
+        '      if (rowISO === targetISO && rowTurno === turno) {',
+        '        targetRow = r + 1;',
+        '        break;',
+        '      }',
+        '    }',
+        '',
+        '    if (targetRow === -1) {',
+        '      // Si es un día nuevo, agrega los 3 turnos ordenados (Mañana, Tarde, Noche)',
+        '      var startRow = sheet.getLastRow() + 1;',
+        '      SHIFTS.forEach(function (s) {',
+        '        if (s === turno) {',
+        '          sheet.appendRow([fechaTexto, s, sp02Text, obs, operador, actualizado]);',
+        '        } else {',
+        "          sheet.appendRow([fechaTexto, s, '', '', '', '']);",
+        '        }',
+        '      });',
+        '      // Forzar formato de texto en la columna Fecha para conservar DD/MM/AAAA',
+        "      sheet.getRange(startRow, 1, SHIFTS.length, 1).setNumberFormat('@').setValue(fechaTexto);",
+        '    } else {',
+        '      // Actualiza solo esa celda/fila sin tocar el resto del historial',
+        "      sheet.getRange(targetRow, 1).setNumberFormat('@').setValue(fechaTexto);",
+        '      sheet.getRange(targetRow, 3, 1, 4).setValues([[sp02Text, obs, operador, actualizado]]);',
+        '    }',
+        '',
+        '    return jsonResponse({ ok: true });',
+        '  } catch (err) {',
+        '    return jsonResponse({ ok: false, error: err.message });',
+        '  } finally {',
+        '    lock.releaseLock();',
+        '  }',
+        '}',
+        '',
+        'function jsonResponse(obj) {',
+        '  return ContentService',
+        '    .createTextOutput(JSON.stringify(obj))',
+        '    .setMimeType(ContentService.MimeType.JSON);',
+        '}',
+        '',
+        'function parseSheetDateToISO(val) {',
+        "  if (!val) return '';",
+        "  if (Object.prototype.toString.call(val) === '[object Date]' && !isNaN(val.getTime())) {",
+        "    return Utilities.formatDate(val, Session.getScriptTimeZone(), 'yyyy-MM-dd');",
+        '  }',
+        '  var s = String(val).trim();',
+        '  if (/^\\d{4}-\\d{2}-\\d{2}$/.test(s)) return s;',
+        '  var mFull = s.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/);',
+        '  if (mFull) {',
+        "    return mFull[3] + '-' + ('0' + mFull[2]).slice(-2) + '-' + ('0' + mFull[1]).slice(-2);",
+        '  }',
+        '  // Compatibilidad con filas antiguas en formato DD/MM (asigna año actual)',
+        '  var mShort = s.match(/^(\\d{1,2})\\/(\\d{1,2})$/);',
+        '  if (mShort) {',
+        '    var y = new Date().getFullYear();',
+        "    return y + '-' + ('0' + mShort[2]).slice(-2) + '-' + ('0' + mShort[1]).slice(-2);",
+        '  }',
+        "  return '';",
+        '}',
+        '',
+        'function formatISOToDDMMYYYY(iso) {',
+        "  if (!iso || iso.indexOf('-') === -1) return iso || '';",
+        "  var p = iso.split('-');",
+        "  return p[2] + '/' + p[1] + '/' + p[0];",
+        '}',
+        '',
+        'function getOrCreateSpreadsheet() {',
+        '  var root = DriveApp.getRootFolder();',
+        '  var files = root.getFilesByName(SHEET_NAME);',
+        '  if (files.hasNext()) {',
+        '    return SpreadsheetApp.openById(files.next().getId());',
+        '  }',
+        '  return SpreadsheetApp.create(SHEET_NAME);',
+        '}',
+        '',
+        'function ensureHeader(sheet) {',
+        '  if (sheet.getLastRow() === 0) {',
+        "    sheet.appendRow(['Fecha', 'Turno', 'SP02', 'Observación', 'Operador', 'Actualizado']);",
+        "    sheet.getRange(1, 1, 1, 6).setFontWeight('bold');",
+        '  }',
+        '}',
+        '',
+        'function createRollingBackup(fileId) {',
+        '  var root = DriveApp.getRootFolder();',
+        '  var folders = root.getFoldersByName(BACKUP_FOLDER_NAME);',
+        '  var folder = folders.hasNext() ? folders.next() : root.createFolder(BACKUP_FOLDER_NAME);',
+        '',
+        "  var stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd_HH-mm-ss');",
+        "  DriveApp.getFileById(fileId).makeCopy(SHEET_NAME + '_backup_' + stamp, folder);",
+        '',
+        '  // Conservar únicamente los últimos 5 backups',
+        '  var backups = [];',
+        '  var it = folder.getFiles();',
+        '  while (it.hasNext()) {',
+        '    backups.push(it.next());',
+        '  }',
+        '  backups.sort(function (a, b) {',
+        '    return b.getDateCreated().getTime() - a.getDateCreated().getTime();',
+        '  });',
+        '  for (var i = MAX_BACKUPS; i < backups.length; i++) {',
+        '    backups[i].setTrashed(true);',
+        '  }',
+        '}'
+      ].join('\n');
+
+      // -------------------------------------------------------------------
+      // 2. ESTADO EN MEMORIA
+      // -------------------------------------------------------------------
+      let selectedShift = 'Mañana';
+      let mainSelectedPos = '';
+      let mainSelectedSup = '';
+      let pendingRecord = null;
+      let sessionAdminCode = '';
+
+      let editTarget = null;
+      let editSelectedPos = '';
+      let editSelectedSup = '';
+      let pendingAdminEdit = null;
+      let pendingAccessDeleteCode = null;
+      let deferredInstallPrompt = null;
+
+      // -------------------------------------------------------------------
+      // 3. REFERENCIAS AL DOM
+      // -------------------------------------------------------------------
+      const el = {
+        syncDot: document.getElementById('sync-dot'),
+        syncStatusText: document.getElementById('sync-status-text'),
+        btnInstallPwa: document.getElementById('btn-install-pwa'),
+        btnPwaHelp: document.getElementById('btn-pwa-help'),
+        btnOpenHistory: document.getElementById('btn-open-history'),
+
+        form: document.getElementById('sp02-form'),
+        inputDate: document.getElementById('input-date'),
+        dateBadge: document.getElementById('date-ddmm-badge'),
+        shiftBtns: document.querySelectorAll('.shift-btn'),
+        shiftAutoHint: document.getElementById('shift-auto-hint'),
+
+        btnSp02Minus: document.getElementById('btn-sp02-minus'),
+        btnSp02Plus: document.getElementById('btn-sp02-plus'),
+        inputSp02: document.getElementById('input-sp02'),
+
+        mainPosChips: document.getElementById('main-pos-chips'),
+        mainSupChips: document.getElementById('main-sup-chips'),
+        inputObs: document.getElementById('input-obs'),
+        btnClearObs: document.getElementById('btn-clear-obs'),
+
+        inputUserCode: document.getElementById('input-user-code'),
+        cachedUserBadge: document.getElementById('cached-user-badge'),
+        btnChangeUser: document.getElementById('btn-change-user'),
+        formErrorBox: document.getElementById('form-error-box'),
+
+        toast: document.getElementById('toast'),
+        toastTitle: document.getElementById('toast-title'),
+        toastSubtitle: document.getElementById('toast-subtitle'),
+
+        previewModal: document.getElementById('preview-modal'),
+        prevDate: document.getElementById('prev-date'),
+        prevShift: document.getElementById('prev-shift'),
+        prevSp02: document.getElementById('prev-sp02'),
+        prevObs: document.getElementById('prev-obs'),
+        prevUser: document.getElementById('prev-user'),
+        btnPreviewBack: document.getElementById('btn-preview-back'),
+        btnPreviewConfirm: document.getElementById('btn-preview-confirm'),
+
+        overwriteModal: document.getElementById('overwrite-modal'),
+        overwriteMessage: document.getElementById('overwrite-message'),
+        btnOverwriteNo: document.getElementById('btn-overwrite-no'),
+        btnOverwriteYes: document.getElementById('btn-overwrite-yes'),
+
+        authModal: document.getElementById('auth-modal'),
+        authModalCard: document.getElementById('auth-modal-card'),
+        btnCloseAuth: document.getElementById('btn-close-auth'),
+        authForm: document.getElementById('auth-form'),
+        inputAdminCode: document.getElementById('input-admin-code'),
+        authErrorMsg: document.getElementById('auth-error-msg'),
+
+        adminModal: document.getElementById('admin-modal'),
+        adminSubtitle: document.getElementById('admin-subtitle'),
+        btnExportCsv: document.getElementById('btn-export-csv'),
+        btnCloseAdmin: document.getElementById('btn-close-admin'),
+        tabBtnHistory: document.getElementById('tab-btn-history'),
+        tabBtnAccess: document.getElementById('tab-btn-access'),
+        tabBtnDrive: document.getElementById('tab-btn-drive'),
+        tabPanelHistory: document.getElementById('tab-panel-history'),
+        tabPanelAccess: document.getElementById('tab-panel-access'),
+        tabPanelDrive: document.getElementById('tab-panel-drive'),
+
+        historyDriveDot: document.getElementById('history-drive-dot'),
+        historyDriveStatus: document.getElementById('history-drive-status'),
+        btnRefreshDrive: document.getElementById('btn-refresh-drive'),
+        historyEmptyState: document.getElementById('history-empty-state'),
+        historyTableWrapper: document.getElementById('history-table-wrapper'),
+        historyTbody: document.getElementById('history-tbody'),
+
+        accessAddForm: document.getElementById('access-add-form'),
+        inputNewAccessCode: document.getElementById('input-new-access-code'),
+        inputNewAccessLabel: document.getElementById('input-new-access-label'),
+        accessFormError: document.getElementById('access-form-error'),
+        accessCountBadge: document.getElementById('access-count-badge'),
+        accessList: document.getElementById('access-list'),
+
+        accessDeleteModal: document.getElementById('access-delete-modal'),
+        accessDeleteMsg: document.getElementById('access-delete-msg'),
+        btnAccessDelNo: document.getElementById('btn-access-del-no'),
+        btnAccessDelYes: document.getElementById('btn-access-del-yes'),
+
+        driveConfigBadge: document.getElementById('drive-config-badge'),
+        btnCopyGas: document.getElementById('btn-copy-gas'),
+        gasCodePreview: document.getElementById('gas-code-preview'),
+
+        adminEditModal: document.getElementById('admin-edit-modal'),
+        editSlotLabel: document.getElementById('edit-slot-label'),
+        btnCloseAdminEdit: document.getElementById('btn-close-admin-edit'),
+        adminEditForm: document.getElementById('admin-edit-form'),
+        btnEditSp02Minus: document.getElementById('btn-edit-sp02-minus'),
+        btnEditSp02Plus: document.getElementById('btn-edit-sp02-plus'),
+        editSp02: document.getElementById('edit-sp02'),
+        editPosChips: document.getElementById('edit-pos-chips'),
+        editSupChips: document.getElementById('edit-sup-chips'),
+        btnClearEditObs: document.getElementById('btn-clear-edit-obs'),
+        editObs: document.getElementById('edit-obs'),
+        editUser: document.getElementById('edit-user'),
+        adminEditError: document.getElementById('admin-edit-error'),
+        btnCancelAdminEdit: document.getElementById('btn-cancel-admin-edit'),
+
+        adminConfirmModal: document.getElementById('admin-confirm-modal'),
+        confirmOldSummary: document.getElementById('confirm-old-summary'),
+        confirmNewSummary: document.getElementById('confirm-new-summary'),
+        btnAdminConfirmNo: document.getElementById('btn-admin-confirm-no'),
+        btnAdminConfirmYes: document.getElementById('btn-admin-confirm-yes'),
+
+        pwaHelpModal: document.getElementById('pwa-help-modal'),
+        btnClosePwaHelp: document.getElementById('btn-close-pwa-help'),
+        btnPwaHelpOk: document.getElementById('btn-pwa-help-ok')
+      };
+
+      // -------------------------------------------------------------------
+      // 4. UTILIDADES DE SEGURIDAD, FECHA Y ALMACENAMIENTO
+      // -------------------------------------------------------------------
+      function verifyAdminCode(input) {
+        if (!input || input.length !== ENC_ADMIN_BYTES.length) return false;
+        let diff = 0;
+        for (let i = 0; i < ENC_ADMIN_BYTES.length; i++) {
+          const decodedChar = ENC_ADMIN_BYTES[i] ^ ENC_ADMIN_KEY[i];
+          diff |= (input.charCodeAt(i) ^ decodedChar);
+        }
+        return diff === 0;
+      }
+
+      function getSyncEndpoint() {
+        if (!DRIVE_SYNC_URL_B64) return '';
+        try {
+          return atob(DRIVE_SYNC_URL_B64).trim();
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function getLocalDateISO() {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, '0');
+        const d = String(now.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function formatISOToDDMMYYYY(iso) {
+        if (!iso || !iso.includes('-')) return '--/--/----';
+        const parts = iso.split('-');
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+
+      function detectShiftByHour() {
+        const hour = new Date().getHours();
+        if (hour >= 6 && hour < 14) return 'Mañana';
+        if (hour >= 14 && hour < 22) return 'Tarde';
+        return 'Noche';
+      }
+
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.RECORDS);
+          return raw ? JSON.parse(raw) : {};
+        } catch (e) {
+          return {};
+        }
+      }
+
+      function saveRecords(records) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+        } catch (e) {
+          showFormError('No se pudo guardar en el almacenamiento local del dispositivo.');
+        }
+      }
+
+      function loadAllowedUsers() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.ALLOWED_USERS);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) { /* fallback */ }
+        const defaults = [
+          { code: '101', label: 'Operador 1' },
+          { code: '102', label: 'Operador 2' }
+        ];
+        saveAllowedUsers(defaults);
+        return defaults;
+      }
+
+      function saveAllowedUsers(list) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.ALLOWED_USERS, JSON.stringify(list));
+        } catch (e) { /* noop */ }
+      }
+
+      function isUserAuthorized(code) {
+        if (verifyAdminCode(code)) return true;
+        const allowed = loadAllowedUsers();
+        return allowed.some((u) => u.code === code);
+      }
+
+      function getCachedUserCode() {
+        try {
+          return localStorage.getItem(STORAGE_KEYS.USER_CODE) || '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function saveCachedUserCode(code) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.USER_CODE, code);
+        } catch (e) { /* noop */ }
+      }
+
+      // -------------------------------------------------------------------
+      // 5. SINCRONIZACIÓN CON GOOGLE DRIVE (ESCRITURA Y LECTURA ADMIN)
+      // -------------------------------------------------------------------
+      function updateSyncStatusIndicator(state, text) {
+        el.syncStatusText.textContent = text;
+        el.syncDot.className = 'w-1.5 h-1.5 rounded-full shrink-0 ' + (
+          state === 'synced' ? 'bg-emerald-400' :
+          state === 'pending' ? 'bg-amber-400 animate-pulse' :
+          'bg-neutral-500'
+        );
+      }
+
+      async function syncToDriveInBackground(payload) {
+        const endpoint = getSyncEndpoint();
+        if (!endpoint.startsWith('https://')) {
+          updateSyncStatusIndicator('local', 'Guardado local (Drive pendiente)');
+          return;
+        }
+        updateSyncStatusIndicator('pending', 'Sincronizando con Drive...');
+        try {
+          await fetch(endpoint, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          updateSyncStatusIndicator('synced', 'Sincronizado con Drive');
+        } catch (err) {
+          updateSyncStatusIndicator('local', 'Guardado local (sin conexión)');
+        }
+      }
+
+      function setHistoryDriveBanner(state, text) {
+        el.historyDriveStatus.textContent = text;
+        el.historyDriveDot.className = 'w-2 h-2 rounded-full shrink-0 ' + (
+          state === 'ok' ? 'bg-emerald-400' :
+          state === 'loading' ? 'bg-amber-400 animate-pulse' :
+          state === 'error' ? 'bg-red-400' :
+          'bg-neutral-500'
+        );
+      }
+
+      async function fetchHistoryFromDrive(adminCode) {
+        const endpoint = getSyncEndpoint();
+        if (!endpoint.startsWith('https://')) {
+          setHistoryDriveBanner('idle', 'Drive no configurado (mostrando historial local)');
+          return;
+        }
+        if (!adminCode) return;
+
+        setHistoryDriveBanner('loading', 'Leyendo historial desde Google Drive...');
+        el.btnRefreshDrive.disabled = true;
+
+        try {
+          const sep = endpoint.includes('?') ? '&' : '?';
+          const url = `${endpoint}${sep}code=${encodeURIComponent(adminCode)}&t=${Date.now()}`;
+          const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+          if (!res.ok) throw new Error('Error HTTP ' + res.status);
+
+          const json = await res.json();
+          if (!json || !json.ok || typeof json.records !== 'object') {
+            throw new Error((json && json.error) || 'Respuesta inválida de Drive');
+          }
+
+          // Combinar datos de Drive con locales sin perder nada
+          const localRecords = loadRecords();
+          const driveRecords = json.records;
+          const merged = { ...localRecords };
+
+          Object.keys(driveRecords).forEach((dateISO) => {
+            if (!merged[dateISO]) merged[dateISO] = {};
+            const dayObj = driveRecords[dateISO] || {};
+            SHIFTS.forEach((shift) => {
+              const driveEntry = dayObj[shift];
+              if (!driveEntry) return;
+              const localEntry = merged[dateISO][shift];
+              if (!localEntry) {
+                merged[dateISO][shift] = driveEntry;
+              } else {
+                const dTime = driveEntry.timestamp ? Date.parse(driveEntry.timestamp) : 0;
+                const lTime = localEntry.timestamp ? Date.parse(localEntry.timestamp) : 0;
+                if (!lTime || dTime >= lTime) {
+                  merged[dateISO][shift] = driveEntry;
+                }
+              }
+            });
+          });
+
+          saveRecords(merged);
+          renderHistoryTable();
+          scrollHistoryToBottom();
+          setHistoryDriveBanner('ok', 'Historial actualizado desde Google Drive');
+        } catch (err) {
+          setHistoryDriveBanner('error', 'No se pudo leer Drive (mostrando copia local)');
+        } finally {
+          el.btnRefreshDrive.disabled = false;
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // 6. HELPERS DE INTERFAZ (TOAST, ERRORES, STEPPER, CHIPS)
+      // -------------------------------------------------------------------
+      let toastTimer = null;
+      function showToast(title, subtitle) {
+        el.toastTitle.textContent = title;
+        el.toastSubtitle.textContent = subtitle || '';
+        el.toast.classList.remove('hidden');
+        el.toast.classList.add('flex');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.toast.classList.add('hidden');
+          el.toast.classList.remove('flex');
+        }, 3200);
+      }
+
+      function showFormError(msg) {
+        el.formErrorBox.textContent = msg;
+        el.formErrorBox.classList.remove('hidden');
+      }
+
+      function hideFormError() {
+        el.formErrorBox.classList.add('hidden');
+      }
+
+      function stepSp02Input(inputEl, delta) {
+        let current = parseInt(inputEl.value, 10);
+        if (isNaN(current)) current = 96;
+        const next = Math.min(100, Math.max(50, current + delta));
+        inputEl.value = String(next);
+      }
+
+      function buildObservationPhrase(pos, sup) {
+        if (pos && sup) return `${pos} ${sup}`;
+        return pos || sup || '';
+      }
+
+      function renderChipGroup(container, options, activeValue, onSelect) {
+        container.innerHTML = '';
+        options.forEach((opt) => {
+          const isActive = opt === activeValue;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = opt;
+          btn.className = isActive
+            ? 'px-3 py-2 rounded-xl text-xs font-bold bg-emerald-500 text-neutral-950 border border-emerald-400 active:scale-95 transition-all'
+            : 'px-3 py-2 rounded-xl text-xs font-semibold bg-[#0a0a0a] text-neutral-300 border border-neutral-800 hover:border-neutral-600 active:scale-95 transition-all';
+          btn.addEventListener('click', () => onSelect(isActive ? '' : opt));
+          container.appendChild(btn);
+        });
+      }
+
+      function renderMainObsChips() {
+        renderChipGroup(el.mainPosChips, POSITION_OPTIONS, mainSelectedPos, (val) => {
+          mainSelectedPos = val;
+          el.inputObs.value = buildObservationPhrase(mainSelectedPos, mainSelectedSup);
+          renderMainObsChips();
+        });
+        renderChipGroup(el.mainSupChips, SUPPORT_OPTIONS, mainSelectedSup, (val) => {
+          mainSelectedSup = val;
+          el.inputObs.value = buildObservationPhrase(mainSelectedPos, mainSelectedSup);
+          renderMainObsChips();
+        });
+      }
+
+      function renderEditObsChips() {
+        renderChipGroup(el.editPosChips, POSITION_OPTIONS, editSelectedPos, (val) => {
+          editSelectedPos = val;
+          el.editObs.value = buildObservationPhrase(editSelectedPos, editSelectedSup);
+          renderEditObsChips();
+        });
+        renderChipGroup(el.editSupChips, SUPPORT_OPTIONS, editSelectedSup, (val) => {
+          editSelectedSup = val;
+          el.editObs.value = buildObservationPhrase(editSelectedPos, editSelectedSup);
+          renderEditObsChips();
+        });
+      }
+
+      function setSelectedShift(shift, isAuto) {
+        selectedShift = shift;
+        el.shiftBtns.forEach((btn) => {
+          const active = btn.dataset.shift === shift;
+          btn.setAttribute('aria-checked', active ? 'true' : 'false');
+          if (active) {
+            btn.className = 'shift-btn flex flex-col items-center justify-center py-3 px-2 rounded-xl border bg-emerald-500/20 border-emerald-400 text-white shadow-sm shadow-emerald-500/10 active:scale-95 transition-all';
+          } else {
+            btn.className = 'shift-btn flex flex-col items-center justify-center py-3 px-2 rounded-xl border bg-[#0a0a0a] border-neutral-800 text-neutral-400 hover:border-neutral-600 active:scale-95 transition-all';
+          }
+        });
+        el.shiftAutoHint.textContent = isAuto ? 'Preseleccionado por horario' : 'Seleccionado manualmente';
+      }
+
+      function updateCachedUserUI(code, locked) {
+        if (code) {
+          el.inputUserCode.value = code;
+          el.inputUserCode.disabled = locked;
+          el.cachedUserBadge.classList.remove('hidden');
+          el.cachedUserBadge.classList.add('flex');
+        } else {
+          el.inputUserCode.disabled = false;
+          el.cachedUserBadge.classList.add('hidden');
+          el.cachedUserBadge.classList.remove('flex');
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // 7. FLUJO DE CARGA -> VISTA PREVIA -> SOBREESCRITURA -> GUARDADO
+      // -------------------------------------------------------------------
+      function handleFormSubmit(e) {
+        e.preventDefault();
+        hideFormError();
+
+        const dateISO = el.inputDate.value;
+        const sp02Raw = el.inputSp02.value.trim();
+        const obs = el.inputObs.value.trim();
+        const userCode = el.inputUserCode.value.trim();
+
+        if (!dateISO) {
+          showFormError('Por favor, seleccioná una fecha válida.');
+          el.inputDate.focus();
+          return;
+        }
+
+        const sp02Num = Number(sp02Raw);
+        if (!sp02Raw || isNaN(sp02Num) || sp02Num < 50 || sp02Num > 100) {
+          showFormError('Ingresá una medición de SP02 válida entre 50% y 100%.');
+          el.inputSp02.focus();
+          return;
+        }
+
+        if (!/^\d{3,}$/.test(userCode)) {
+          showFormError('El código de usuario debe tener un mínimo de 3 dígitos numéricos.');
+          el.inputUserCode.disabled = false;
+          el.inputUserCode.focus();
+          return;
+        }
+
+        if (!isUserAuthorized(userCode)) {
+          showFormError(`El código ${userCode} no está habilitado. Consultá al administrador.`);
+          el.inputUserCode.disabled = false;
+          el.inputUserCode.focus();
+          return;
+        }
+
+        pendingRecord = {
+          dateISO,
+          dateDDMMYYYY: formatISOToDDMMYYYY(dateISO),
+          shift: selectedShift,
+          sp02: String(sp02Num),
+          obs,
+          user: userCode
+        };
+
+        openPreviewModal(pendingRecord);
+      }
+
+      function openPreviewModal(rec) {
+        el.prevDate.textContent = rec.dateDDMMYYYY;
+        el.prevShift.textContent = rec.shift;
+        el.prevSp02.textContent = `${rec.sp02}%`;
+        el.prevObs.textContent = rec.obs || '(Sin observación)';
+        el.prevUser.textContent = rec.user;
+
+        el.previewModal.classList.remove('hidden');
+        el.previewModal.classList.add('flex');
+      }
+
+      function closePreviewModal() {
+        el.previewModal.classList.add('hidden');
+        el.previewModal.classList.remove('flex');
+      }
+
+      function handlePreviewConfirm() {
+        if (!pendingRecord) return;
+        closePreviewModal();
+
+        const records = loadRecords();
+        const exists = Boolean(records[pendingRecord.dateISO] && records[pendingRecord.dateISO][pendingRecord.shift]);
+        if (exists) {
+          el.overwriteMessage.textContent = `Ya existe un registro cargado para el ${pendingRecord.dateDDMMYYYY} en turno ${pendingRecord.shift}. ¿Desea sobreescribirlo?`;
+          el.overwriteModal.classList.remove('hidden');
+          el.overwriteModal.classList.add('flex');
+        } else {
+          commitPendingRecord(false);
+        }
+      }
+
+      function closeOverwriteModal() {
+        el.overwriteModal.classList.add('hidden');
+        el.overwriteModal.classList.remove('flex');
+      }
+
+      function commitPendingRecord(wasOverwrite) {
+        if (!pendingRecord) return;
+
+        saveCachedUserCode(pendingRecord.user);
+        updateCachedUserUI(pendingRecord.user, true);
+
+        const records = loadRecords();
+        if (!records[pendingRecord.dateISO]) {
+          records[pendingRecord.dateISO] = {};
+        }
+
+        const timestamp = new Date().toISOString();
+        records[pendingRecord.dateISO][pendingRecord.shift] = {
+          sp02: pendingRecord.sp02,
+          obs: pendingRecord.obs,
+          user: pendingRecord.user,
+          timestamp
+        };
+        saveRecords(records);
+
+        syncToDriveInBackground({
+          action: wasOverwrite ? 'overwrite' : 'create',
+          dateISO: pendingRecord.dateISO,
+          dateDDMMYYYY: pendingRecord.dateDDMMYYYY,
+          shift: pendingRecord.shift,
+          sp02: pendingRecord.sp02,
+          obs: pendingRecord.obs,
+          user: pendingRecord.user,
+          timestamp
+        });
+
+        showToast(
+          wasOverwrite ? 'Registro sobreescrito' : 'Registro guardado',
+          `${pendingRecord.dateDDMMYYYY} · ${pendingRecord.shift} · ${pendingRecord.sp02}%`
+        );
+
+        el.inputSp02.value = '96';
+        mainSelectedPos = '';
+        mainSelectedSup = '';
+        el.inputObs.value = '';
+        renderMainObsChips();
+        pendingRecord = null;
+      }
+
+      // -------------------------------------------------------------------
+      // 8. AUTENTICACIÓN Y PANEL ADMINISTRADOR
+      // -------------------------------------------------------------------
+      function openAuthModal() {
+        el.inputAdminCode.value = '';
+        el.authErrorMsg.classList.add('hidden');
+        el.authModal.classList.remove('hidden');
+        el.authModal.classList.add('flex');
+        setTimeout(() => el.inputAdminCode.focus(), 60);
+      }
+
+      function closeAuthModal() {
+        el.authModal.classList.add('hidden');
+        el.authModal.classList.remove('flex');
+      }
+
+      function handleAuthSubmit(e) {
+        e.preventDefault();
+        const code = el.inputAdminCode.value.trim();
+        if (verifyAdminCode(code)) {
+          sessionAdminCode = code;
+          closeAuthModal();
+          openAdminModal();
+        } else {
+          el.authErrorMsg.classList.remove('hidden');
+          el.authModalCard.classList.remove('animate-shake');
+          void el.authModalCard.offsetWidth;
+          el.authModalCard.classList.add('animate-shake');
+          el.inputAdminCode.value = '';
+          el.inputAdminCode.focus();
+        }
+      }
+
+      function switchAdminTab(tab) {
+        const tabs = [
+          { id: 'history', btn: el.tabBtnHistory, panel: el.tabPanelHistory, sub: 'Historial estilo Google Sheets (mirar hacia arriba)' },
+          { id: 'access', btn: el.tabBtnAccess, panel: el.tabPanelAccess, sub: 'Gestión de códigos autorizados (mín. 3 dígitos)' },
+          { id: 'drive', btn: el.tabBtnDrive, panel: el.tabPanelDrive, sub: 'Google Drive (registroSPO2 + 5 backups)' }
+        ];
+        tabs.forEach((t) => {
+          const active = t.id === tab;
+          t.panel.classList.toggle('hidden', !active);
+          t.btn.className = active
+            ? 'admin-tab-btn py-2 px-2 rounded-lg text-xs font-bold bg-emerald-500 text-neutral-950 transition-all'
+            : 'admin-tab-btn py-2 px-2 rounded-lg text-xs font-bold text-neutral-400 hover:text-white transition-all';
+          if (active) el.adminSubtitle.textContent = t.sub;
+        });
+
+        if (tab === 'history') {
+          renderHistoryTable();
+          scrollHistoryToBottom();
+        } else if (tab === 'access') {
+          renderAccessList();
+        } else if (tab === 'drive') {
+          renderDriveTab();
+        }
+      }
+
+      function openAdminModal() {
+        el.adminModal.classList.remove('hidden');
+        el.adminModal.classList.add('flex');
+        switchAdminTab('history');
+        fetchHistoryFromDrive(sessionAdminCode);
+      }
+
+      function closeAdminModal() {
+        sessionAdminCode = '';
+        el.adminModal.classList.add('hidden');
+        el.adminModal.classList.remove('flex');
+      }
+
+      function scrollHistoryToBottom() {
+        requestAnimationFrame(() => {
+          el.tabPanelHistory.scrollTop = el.tabPanelHistory.scrollHeight;
+        });
+      }
+
+      // -------------------------------------------------------------------
+      // 9. TABLA DE HISTORIAL (ESTILO SHEETS) Y CORRECCIÓN SÍ / NO
+      // -------------------------------------------------------------------
+      function renderHistoryTable() {
+        const records = loadRecords();
+        const dates = Object.keys(records).sort();
+
+        if (dates.length === 0) {
+          el.historyEmptyState.classList.remove('hidden');
+          el.historyTableWrapper.classList.add('hidden');
+          el.historyTbody.innerHTML = '';
+          return;
+        }
+
+        el.historyEmptyState.classList.add('hidden');
+        el.historyTableWrapper.classList.remove('hidden');
+        el.historyTbody.innerHTML = '';
+
+        dates.forEach((dateISO, dayIndex) => {
+          const dayData = records[dateISO] || {};
+          const ddmmYYYY = formatISOToDDMMYYYY(dateISO);
+
+          SHIFTS.forEach((shift, shiftIdx) => {
+            const entry = dayData[shift];
+            const tr = document.createElement('tr');
+            if (shiftIdx === 0 && dayIndex > 0) {
+              tr.className = 'sheets-day-divider';
+            }
+
+            if (shiftIdx === 0) {
+              const tdDate = document.createElement('td');
+              tdDate.rowSpan = 3;
+              tdDate.className = 'font-bold text-white bg-black align-middle px-1.5 py-2 whitespace-nowrap text-[11px] sm:text-xs';
+              tdDate.textContent = ddmmYYYY;
+              tr.appendChild(tdDate);
+            }
+
+            const tdShift = document.createElement('td');
+            tdShift.className = 'px-1.5 py-2 text-neutral-200 font-medium whitespace-nowrap';
+            tdShift.textContent = shift;
+            tr.appendChild(tdShift);
+
+            const tdSp02 = document.createElement('td');
+            tdSp02.className = entry && entry.sp02
+              ? 'px-1.5 py-2 font-extrabold text-white whitespace-nowrap'
+              : 'px-1.5 py-2 text-neutral-700';
+            tdSp02.textContent = entry && entry.sp02 ? `${entry.sp02}%` : '';
+            tr.appendChild(tdSp02);
+
+            const tdObs = document.createElement('td');
+            tdObs.className = 'px-2 py-2 text-left text-neutral-300 text-[11px] sm:text-xs break-words';
+            tdObs.textContent = entry && entry.obs ? entry.obs : '';
+            tr.appendChild(tdObs);
+
+            const tdUser = document.createElement('td');
+            tdUser.className = 'px-1.5 py-2 text-neutral-400 text-[11px] whitespace-nowrap';
+            tdUser.textContent = entry && entry.user ? entry.user : '';
+            tr.appendChild(tdUser);
+
+            const tdAction = document.createElement('td');
+            tdAction.className = 'px-1.5 py-1.5 whitespace-nowrap';
+            const btnEdit = document.createElement('button');
+            btnEdit.type = 'button';
+            btnEdit.textContent = entry ? 'Corregir' : 'Cargar';
+            btnEdit.className = entry
+              ? 'px-2 py-1 rounded-lg bg-neutral-800 hover:bg-neutral-700 text-[11px] font-bold text-emerald-300 transition-all'
+              : 'px-2 py-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-800 text-[11px] font-semibold text-neutral-400 transition-all';
+            btnEdit.addEventListener('click', () => openAdminEditModal(dateISO, shift, entry || null));
+            tdAction.appendChild(btnEdit);
+            tr.appendChild(tdAction);
+
+            el.historyTbody.appendChild(tr);
+          });
+        });
+      }
+
+      function openAdminEditModal(dateISO, shift, existingEntry) {
+        editTarget = { dateISO, shift, existingEntry };
+        el.editSlotLabel.textContent = `${formatISOToDDMMYYYY(dateISO)} · Turno ${shift}`;
+        el.editSp02.value = existingEntry && existingEntry.sp02 ? existingEntry.sp02 : '96';
+        el.editObs.value = existingEntry && existingEntry.obs ? existingEntry.obs : '';
+        el.editUser.value = existingEntry && existingEntry.user ? existingEntry.user : (getCachedUserCode() || '');
+        el.adminEditError.classList.add('hidden');
+
+        editSelectedPos = '';
+        editSelectedSup = '';
+        renderEditObsChips();
+
+        el.adminEditModal.classList.remove('hidden');
+        el.adminEditModal.classList.add('flex');
+      }
+
+      function closeAdminEditModal() {
+        el.adminEditModal.classList.add('hidden');
+        el.adminEditModal.classList.remove('flex');
+      }
+
+      function handleAdminEditSubmit(e) {
+        e.preventDefault();
+        if (!editTarget) return;
+
+        const sp02Raw = el.editSp02.value.trim();
+        const obsText = el.editObs.value.trim();
+        const userCode = el.editUser.value.trim();
+        const sp02Num = Number(sp02Raw);
+
+        if (!sp02Raw || isNaN(sp02Num) || sp02Num < 50 || sp02Num > 100) {
+          el.adminEditError.textContent = 'Ingresá un valor de SP02 entre 50% y 100%.';
+          el.adminEditError.classList.remove('hidden');
+          return;
+        }
+        if (!/^\d{3,}$/.test(userCode)) {
+          el.adminEditError.textContent = 'El código de operador debe tener mínimo 3 dígitos.';
+          el.adminEditError.classList.remove('hidden');
+          return;
+        }
+
+        el.adminEditError.classList.add('hidden');
+        pendingAdminEdit = {
+          dateISO: editTarget.dateISO,
+          dateDDMMYYYY: formatISOToDDMMYYYY(editTarget.dateISO),
+          shift: editTarget.shift,
+          sp02: String(sp02Num),
+          obs: obsText,
+          user: userCode
+        };
+
+        const oldE = editTarget.existingEntry;
+        el.confirmOldSummary.textContent = oldE
+          ? `${oldE.sp02}% · ${oldE.obs || '(Sin obs.)'} · Op. ${oldE.user}`
+          : '(Celda vacía)';
+        el.confirmNewSummary.textContent = `${pendingAdminEdit.sp02}% · ${pendingAdminEdit.obs || '(Sin obs.)'} · Op. ${pendingAdminEdit.user}`;
+
+        closeAdminEditModal();
+        el.adminConfirmModal.classList.remove('hidden');
+        el.adminConfirmModal.classList.add('flex');
+      }
+
+      function closeAdminConfirmModal() {
+        el.adminConfirmModal.classList.add('hidden');
+        el.adminConfirmModal.classList.remove('flex');
+      }
+
+      function commitAdminEdit() {
+        if (!pendingAdminEdit) return;
+
+        const records = loadRecords();
+        if (!records[pendingAdminEdit.dateISO]) {
+          records[pendingAdminEdit.dateISO] = {};
+        }
+
+        const timestamp = new Date().toISOString();
+        records[pendingAdminEdit.dateISO][pendingAdminEdit.shift] = {
+          sp02: pendingAdminEdit.sp02,
+          obs: pendingAdminEdit.obs,
+          user: pendingAdminEdit.user,
+          timestamp
+        };
+        saveRecords(records);
+
+        syncToDriveInBackground({
+          action: 'admin_edit',
+          dateISO: pendingAdminEdit.dateISO,
+          dateDDMMYYYY: pendingAdminEdit.dateDDMMYYYY,
+          shift: pendingAdminEdit.shift,
+          sp02: pendingAdminEdit.sp02,
+          obs: pendingAdminEdit.obs,
+          user: pendingAdminEdit.user,
+          timestamp
+        });
+
+        closeAdminConfirmModal();
+        renderHistoryTable();
+        showToast('Registro corregido', `${pendingAdminEdit.dateDDMMYYYY} · ${pendingAdminEdit.shift}`);
+        pendingAdminEdit = null;
+      }
+
+      // -------------------------------------------------------------------
+      // 10. GESTIÓN DE ACCESOS (LISTA BLANCA DE CÓDIGOS 3+ DÍGITOS)
+      // -------------------------------------------------------------------
+      function renderAccessList() {
+        const list = loadAllowedUsers();
+        el.accessCountBadge.textContent = String(list.length);
+        el.accessList.innerHTML = '';
+
+        if (list.length === 0) {
+          const p = document.createElement('p');
+          p.className = 'text-xs text-neutral-500 py-4 text-center';
+          p.textContent = 'No hay códigos habilitados. Agregá uno arriba.';
+          el.accessList.appendChild(p);
+          return;
+        }
+
+        list.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between py-3 gap-2';
+
+          const info = document.createElement('div');
+          info.className = 'min-w-0';
+          const codeEl = document.createElement('p');
+          codeEl.className = 'text-sm font-extrabold text-white tracking-wider';
+          codeEl.textContent = item.code;
+          const labelEl = document.createElement('p');
+          labelEl.className = 'text-xs text-neutral-400 truncate';
+          labelEl.textContent = item.label || 'Sin alias';
+          info.appendChild(codeEl);
+          info.appendChild(labelEl);
+
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.textContent = 'Quitar';
+          btnDel.className = 'px-3 py-1.5 rounded-xl bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-300 text-xs font-bold shrink-0 active:scale-95 transition-all';
+          btnDel.addEventListener('click', () => openAccessDeleteModal(item));
+
+          row.appendChild(info);
+          row.appendChild(btnDel);
+          el.accessList.appendChild(row);
+        });
+      }
+
+      function handleAccessAddSubmit(e) {
+        e.preventDefault();
+        const code = el.inputNewAccessCode.value.replace(/\D/g, '').trim();
+        const label = el.inputNewAccessLabel.value.trim();
+
+        if (!/^\d{3,}$/.test(code)) {
+          el.accessFormError.textContent = 'El código debe tener al menos 3 dígitos numéricos.';
+          el.accessFormError.classList.remove('hidden');
+          return;
+        }
+
+        const list = loadAllowedUsers();
+        if (list.some((u) => u.code === code)) {
+          el.accessFormError.textContent = `El código ${code} ya está habilitado.`;
+          el.accessFormError.classList.remove('hidden');
+          return;
+        }
+
+        el.accessFormError.classList.add('hidden');
+        list.push({ code, label: label || `Operador ${code}` });
+        saveAllowedUsers(list);
+
+        el.inputNewAccessCode.value = '';
+        el.inputNewAccessLabel.value = '';
+        renderAccessList();
+        showToast('Acceso habilitado', `Código ${code} agregado`);
+      }
+
+      function openAccessDeleteModal(item) {
+        pendingAccessDeleteCode = item.code;
+        el.accessDeleteMsg.textContent = `¿Seguro que deseás quitar el acceso al código ${item.code} (${item.label || 'Sin alias'})?`;
+        el.accessDeleteModal.classList.remove('hidden');
+        el.accessDeleteModal.classList.add('flex');
+      }
+
+      function closeAccessDeleteModal() {
+        pendingAccessDeleteCode = null;
+        el.accessDeleteModal.classList.add('hidden');
+        el.accessDeleteModal.classList.remove('flex');
+      }
+
+      function confirmDeleteAccessCode() {
+        if (!pendingAccessDeleteCode) return;
+        const removed = pendingAccessDeleteCode;
+        const list = loadAllowedUsers().filter((u) => u.code !== removed);
+        saveAllowedUsers(list);
+        closeAccessDeleteModal();
+        renderAccessList();
+        showToast('Acceso revocado', `Código ${removed} eliminado`);
+      }
+
+      // -------------------------------------------------------------------
+      // 11. PESTAÑA DRIVE / EXPORTACIÓN CSV / COPIAR SCRIPT
+      // -------------------------------------------------------------------
+      function renderDriveTab() {
+        const endpoint = getSyncEndpoint();
+        if (endpoint.startsWith('https://')) {
+          el.driveConfigBadge.textContent = 'Conectado';
+          el.driveConfigBadge.className = 'px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-500/20 border border-emerald-500/40 text-emerald-300';
+        } else {
+          el.driveConfigBadge.textContent = 'Sin URL configurada';
+          el.driveConfigBadge.className = 'px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-amber-500/20 border border-amber-500/40 text-amber-300';
+        }
+        el.gasCodePreview.textContent = GAS_SCRIPT_TEMPLATE;
+      }
+
+      function copyGasScript() {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = GAS_SCRIPT_TEMPLATE;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast('Script copiado', 'Pegalo en script.google.com');
+        } catch (e) {
+          showToast('Error al copiar', 'Seleccioná el texto manualmente');
+        }
+      }
+
+      function exportHistoryToCSV() {
+        const records = loadRecords();
+        const dates = Object.keys(records).sort();
+        if (dates.length === 0) {
+          showToast('Sin datos para exportar', 'Cargá al menos un registro primero.');
+          return;
+        }
+
+        const rows = [['Fecha', 'Turno', 'SP02', 'Observación', 'Operador', 'Actualizado']];
+        dates.forEach((dateISO) => {
+          const ddmmYYYY = formatISOToDDMMYYYY(dateISO);
+          SHIFTS.forEach((shift) => {
+            const entry = records[dateISO] && records[dateISO][shift];
+            rows.push([
+              ddmmYYYY,
+              shift,
+              entry ? `${entry.sp02}%` : '',
+              entry ? (entry.obs || '') : '',
+              entry ? entry.user : '',
+              entry ? (entry.timestamp || '') : ''
+            ]);
+          });
+        });
+
+        const csvContent = '\uFEFF' + rows
+          .map((r) => r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+          .join('\r\n');
+
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `registroSPO2_${getLocalDateISO()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('CSV exportado', 'Listo para importar en Google Sheets');
+      }
+
+      // -------------------------------------------------------------------
+      // 12. SOPORTE PWA PARA CHROME MÓVIL
+      // -------------------------------------------------------------------
+      function setupPWA() {
+        try {
+          const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#000000"/><rect x="14" y="14" width="164" height="164" rx="30" fill="#064e3b" stroke="#10b981" stroke-width="6"/><text x="96" y="114" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="68" fill="#34d399">O2</text></svg>`;
+          const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+          const manifest = {
+            name: 'Registro SP02',
+            short_name: 'SP02',
+            start_url: window.location.href,
+            display: 'standalone',
+            background_color: '#000000',
+            theme_color: '#000000',
+            icons: [{ src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' }]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestLink = document.createElement('link');
+          manifestLink.rel = 'manifest';
+          manifestLink.href = URL.createObjectURL(manifestBlob);
+          document.head.appendChild(manifestLink);
+
+          window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            el.btnInstallPwa.classList.remove('hidden');
+            el.btnInstallPwa.classList.add('flex');
+          });
+
+          el.btnInstallPwa.addEventListener('click', async () => {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            el.btnInstallPwa.classList.add('hidden');
+            el.btnInstallPwa.classList.remove('flex');
+          });
+        } catch (e) { /* noop */ }
+      }
+
+      // -------------------------------------------------------------------
+      // 13. INICIALIZACIÓN Y EVENT LISTENERS
+      // -------------------------------------------------------------------
+      function init() {
+        setupPWA();
+
+        // Fecha actual local y badge DD/MM/AAAA
+        const todayISO = getLocalDateISO();
+        el.inputDate.value = todayISO;
+        el.dateBadge.textContent = formatISOToDDMMYYYY(todayISO);
+        el.inputDate.addEventListener('change', () => {
+          el.dateBadge.textContent = formatISOToDDMMYYYY(el.inputDate.value);
+        });
+
+        // Turno preseleccionado por rango horario
+        setSelectedShift(detectShiftByHour(), true);
+        el.shiftBtns.forEach((btn) => {
+          btn.addEventListener('click', () => setSelectedShift(btn.dataset.shift, false));
+        });
+
+        // Stepper SP02 (- / +) y filtro numérico
+        el.btnSp02Minus.addEventListener('click', () => stepSp02Input(el.inputSp02, -1));
+        el.btnSp02Plus.addEventListener('click', () => stepSp02Input(el.inputSp02, 1));
+        el.inputSp02.addEventListener('input', () => {
+          el.inputSp02.value = el.inputSp02.value.replace(/\D/g, '').slice(0, 3);
+        });
+
+        el.btnEditSp02Minus.addEventListener('click', () => stepSp02Input(el.editSp02, -1));
+        el.btnEditSp02Plus.addEventListener('click', () => stepSp02Input(el.editSp02, 1));
+        el.editSp02.addEventListener('input', () => {
+          el.editSp02.value = el.editSp02.value.replace(/\D/g, '').slice(0, 3);
+        });
+
+        // Chips de observación principales
+        renderMainObsChips();
+        el.btnClearObs.addEventListener('click', () => {
+          mainSelectedPos = '';
+          mainSelectedSup = '';
+          el.inputObs.value = '';
+          renderMainObsChips();
+        });
+
+        // Código de usuario en caché (mínimo 3 dígitos, sin límite de 3)
+        const cachedUser = getCachedUserCode();
+        if (cachedUser) {
+          updateCachedUserUI(cachedUser, true);
+        }
+        el.inputUserCode.addEventListener('input', () => {
+          el.inputUserCode.value = el.inputUserCode.value.replace(/\D/g, '');
+        });
+        el.btnChangeUser.addEventListener('click', () => {
+          el.inputUserCode.disabled = false;
+          el.inputUserCode.focus();
+          el.inputUserCode.select();
+        });
+
+        el.inputNewAccessCode.addEventListener('input', () => {
+          el.inputNewAccessCode.value = el.inputNewAccessCode.value.replace(/\D/g, '');
+        });
+        el.editUser.addEventListener('input', () => {
+          el.editUser.value = el.editUser.value.replace(/\D/g, '');
+        });
+        el.inputAdminCode.addEventListener('input', () => {
+          el.inputAdminCode.value = el.inputAdminCode.value.replace(/\D/g, '').slice(0, 5);
+        });
+
+        // Formulario principal, preview y sobreescritura
+        el.form.addEventListener('submit', handleFormSubmit);
+        el.btnPreviewBack.addEventListener('click', closePreviewModal);
+        el.btnPreviewConfirm.addEventListener('click', handlePreviewConfirm);
+        el.btnOverwriteNo.addEventListener('click', closeOverwriteModal);
+        el.btnOverwriteYes.addEventListener('click', () => {
+          closeOverwriteModal();
+          commitPendingRecord(true);
+        });
+
+        // Auth y Panel Administrador
+        el.btnOpenHistory.addEventListener('click', openAuthModal);
+        el.btnCloseAuth.addEventListener('click', closeAuthModal);
+        el.authForm.addEventListener('submit', handleAuthSubmit);
+        el.btnCloseAdmin.addEventListener('click', closeAdminModal);
+        el.btnExportCsv.addEventListener('click', exportHistoryToCSV);
+
+        el.tabBtnHistory.addEventListener('click', () => switchAdminTab('history'));
+        el.tabBtnAccess.addEventListener('click', () => switchAdminTab('access'));
+        el.tabBtnDrive.addEventListener('click', () => switchAdminTab('drive'));
+        el.btnRefreshDrive.addEventListener('click', () => fetchHistoryFromDrive(sessionAdminCode));
+
+        // Gestión de accesos
+        el.accessAddForm.addEventListener('submit', handleAccessAddSubmit);
+        el.btnAccessDelNo.addEventListener('click', closeAccessDeleteModal);
+        el.btnAccessDelYes.addEventListener('click', confirmDeleteAccessCode);
+
+        // Edición desde historial (Admin)
+        el.btnCloseAdminEdit.addEventListener('click', closeAdminEditModal);
+        el.btnCancelAdminEdit.addEventListener('click', closeAdminEditModal);
+        el.btnClearEditObs.addEventListener('click', () => {
+          editSelectedPos = '';
+          editSelectedSup = '';
+          el.editObs.value = '';
+          renderEditObsChips();
+        });
+        el.adminEditForm.addEventListener('submit', handleAdminEditSubmit);
+        el.btnAdminConfirmNo.addEventListener('click', closeAdminConfirmModal);
+        el.btnAdminConfirmYes.addEventListener('click', commitAdminEdit);
+
+        // Drive script copy
+        el.btnCopyGas.addEventListener('click', copyGasScript);
+
+        // Modal ayuda PWA
+        el.btnPwaHelp.addEventListener('click', () => {
+          el.pwaHelpModal.classList.remove('hidden');
+          el.pwaHelpModal.classList.add('flex');
+        });
+        const closeHelp = () => {
+          el.pwaHelpModal.classList.add('hidden');
+          el.pwaHelpModal.classList.remove('flex');
+        };
+        el.btnClosePwaHelp.addEventListener('click', closeHelp);
+        el.btnPwaHelpOk.addEventListener('click', closeHelp);
+
+        // Estado inicial del indicador de Drive
+        if (getSyncEndpoint().startsWith('https://')) {
+          updateSyncStatusIndicator('synced', 'Drive conectado');
+        } else {
+          updateSyncStatusIndicator('local', 'Guardado local');
+        }
+      }
+
+      window.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
