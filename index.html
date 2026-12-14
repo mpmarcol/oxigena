@@ -282,7 +282,7 @@
         ></textarea>
       </section>
 
-      <!-- Tarjeta 5: Código de operador (caché del dispositivo) -->
+      <!-- Tarjeta 5: Código de operador (caché del dispositivo + validación en Drive) -->
       <section class="bg-[#0e0e0e] border border-neutral-800 rounded-2xl p-4 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <label for="input-user-code" class="text-xs font-bold uppercase tracking-wider text-neutral-400">Código de operador</label>
@@ -315,7 +315,7 @@
       <button
         id="btn-submit-record"
         type="submit"
-        class="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-neutral-950 font-extrabold text-base shadow-lg shadow-emerald-500/15 transition-all"
+        class="w-full py-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] disabled:opacity-60 text-neutral-950 font-extrabold text-base shadow-lg shadow-emerald-500/15 transition-all"
       >
         Guardar registro
       </button>
@@ -543,12 +543,28 @@
       </div>
     </div>
 
-    <!-- Contenido Pestaña 2: Accesos (Lista blanca de códigos + Alias) -->
+    <!-- Contenido Pestaña 2: Accesos (Sincronizado con pestaña "Accesos" de Google Sheets) -->
     <div id="tab-access" class="hidden flex-1 overflow-y-auto max-w-4xl w-full mx-auto px-4 py-4 space-y-4">
+      <div class="bg-[#121212] border border-neutral-800 rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="access-drive-dot" class="w-2 h-2 rounded-full bg-neutral-500 shrink-0"></span>
+          <span id="access-drive-status" class="text-xs font-medium text-neutral-300 truncate">Sincronizado con pestaña Accesos en Drive</span>
+        </div>
+        <button
+          id="btn-refresh-access"
+          type="button"
+          class="px-3 py-1.5 rounded-xl bg-neutral-800 hover:bg-neutral-700 active:scale-95 text-emerald-400 text-xs font-bold transition-all shrink-0 disabled:opacity-50"
+        >
+          Refrescar
+        </button>
+      </div>
+
       <div class="bg-[#121212] border border-neutral-800 rounded-2xl p-4 space-y-3">
         <div>
           <h3 class="text-sm font-extrabold text-white">Habilitar código de operador y alias</h3>
-          <p class="text-xs text-neutral-400 mt-0.5">Solo los códigos habilitados (mínimo 3 dígitos) pueden guardar mediciones. En la planilla se guardará el <strong class="text-neutral-200">Alias</strong> en lugar del número. Si cargás un código existente, se actualiza su alias.</p>
+          <p class="text-xs text-neutral-400 mt-0.5">
+            Esta lista se guarda en la pestaña <strong class="text-neutral-200">Accesos</strong> de tu planilla <strong class="text-neutral-200">registroSPO2</strong>. <strong class="text-amber-400">Solo</strong> los códigos registrados aquí podrán cargar datos desde cualquier celular.
+          </p>
         </div>
         <form id="add-code-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2" novalidate>
           <input
@@ -566,17 +582,21 @@
             class="bg-black border border-neutral-700 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
           />
           <button
+            id="btn-add-code"
             type="submit"
-            class="py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-neutral-950 text-sm font-extrabold transition-all"
+            class="py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 disabled:opacity-50 text-neutral-950 text-sm font-extrabold transition-all"
           >
-            Guardar código
+            Guardar en Drive
           </button>
         </form>
         <p id="access-error-msg" class="hidden text-xs font-semibold text-red-400"></p>
       </div>
 
       <div class="bg-[#121212] border border-neutral-800 rounded-2xl p-4 space-y-2.5">
-        <h3 class="text-sm font-extrabold text-white">Códigos autorizados</h3>
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-extrabold text-white">Códigos autorizados (Drive)</h3>
+          <span id="allowed-codes-count" class="text-xs font-bold text-neutral-400">0</span>
+        </div>
         <div id="allowed-codes-list" class="space-y-2"></div>
       </div>
     </div>
@@ -591,13 +611,13 @@
           </span>
         </div>
         <p class="text-xs text-neutral-400 leading-relaxed">
-          La planilla <strong class="text-neutral-200">registroSPO2</strong> guarda SP02 como número limpio (ej. <strong class="text-neutral-200">95</strong>), Observación como texto plano y Operador con su <strong class="text-neutral-200">Alias</strong>. Cada guardado rota automáticamente hasta <strong class="text-neutral-200">5 backups</strong> en <strong class="text-neutral-200">Backups_registroSPO2</strong>.
+          La planilla <strong class="text-neutral-200">registroSPO2</strong> guarda SP02 como número limpio (ej. <strong class="text-neutral-200">95</strong>), Observación como texto plano, Operador con su <strong class="text-neutral-200">Alias</strong> y los códigos autorizados en la pestaña <strong class="text-neutral-200">Accesos</strong>. Cada guardado valida el código en el servidor y rota hasta <strong class="text-neutral-200">5 backups</strong> en <strong class="text-neutral-200">Backups_registroSPO2</strong>.
         </p>
       </div>
 
       <div class="bg-[#121212] border border-neutral-800 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h3 class="text-sm font-extrabold text-white">Script actualizado para Google Drive</h3>
+          <h3 class="text-sm font-extrabold text-white">Script v4 para Google Drive</h3>
           <div class="flex items-center gap-1.5">
             <button
               id="btn-test-drive-url"
@@ -715,6 +735,7 @@
       // =========================================================================
       const STORAGE_RECORDS_KEY = 'sp02_records_v2';
       const STORAGE_USER_CODE_KEY = 'sp02_cached_user_code_v2';
+      const STORAGE_USER_ALIAS_KEY = 'sp02_cached_user_alias_v4';
       const STORAGE_ALLOWED_CODES_KEY = 'sp02_allowed_codes_v2';
 
       const SHIFTS = ['Mañana', 'Tarde', 'Noche'];
@@ -762,12 +783,14 @@
       }
 
       // =========================================================================
-      // 2. CÓDIGO DE GOOGLE APPS SCRIPT (SP02 ENTERO + OBS/OPERADOR TEXTO PLANO)
+      // 2. CÓDIGO DE GOOGLE APPS SCRIPT v4 (PESTAÑA "Accesos" + VALIDACIÓN ESTRICTA)
       // =========================================================================
-      const GOOGLE_APPS_SCRIPT_SOURCE = `// Google Apps Script para Registro SP02
-// Planilla en raíz de Drive: "registroSPO2" | Carpeta backups: "Backups_registroSPO2" (máx. 5)
+      const GOOGLE_APPS_SCRIPT_SOURCE = `// Google Apps Script v4 para Registro SP02
+// Planilla en raíz de Drive: "registroSPO2" | Pestaña de operadores: "Accesos"
+// Carpeta backups: "Backups_registroSPO2" (rotación automática de 5 copias)
 
 const SPREADSHEET_NAME = 'registroSPO2';
+const ACCESS_SHEET_NAME = 'Accesos';
 const BACKUP_FOLDER_NAME = 'Backups_registroSPO2';
 const MAX_BACKUPS = 5;
 const SHIFTS = ['Mañana', 'Tarde', 'Noche'];
@@ -775,9 +798,10 @@ const ADMIN_XOR_KEY = 90;
 const ADMIN_CIPHER_BYTES = [109, 110, 111, 98, 110];
 
 function isValidAdminCode(code) {
-  if (!code || code.length !== ADMIN_CIPHER_BYTES.length) return false;
+  var str = String(code || '').trim();
+  if (str.length !== ADMIN_CIPHER_BYTES.length) return false;
   for (var i = 0; i < ADMIN_CIPHER_BYTES.length; i++) {
-    if ((code.charCodeAt(i) ^ ADMIN_XOR_KEY) !== ADMIN_CIPHER_BYTES[i]) return false;
+    if ((str.charCodeAt(i) ^ ADMIN_XOR_KEY) !== ADMIN_CIPHER_BYTES[i]) return false;
   }
   return true;
 }
@@ -791,6 +815,48 @@ function getOrCreateSpreadsheet() {
   var sheet = ss.getSheets()[0];
   sheet.appendRow(['Fecha', 'Turno', 'SP02', 'Observación', 'Operador', 'Actualizado']);
   return ss;
+}
+
+function getOrCreateAccessSheet(ss) {
+  var sheet = ss.getSheetByName(ACCESS_SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(ACCESS_SHEET_NAME);
+    sheet.appendRow(['Código', 'Alias']);
+    sheet.getRange('A:B').setNumberFormat('@');
+  } else if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['Código', 'Alias']);
+    sheet.getRange('A:B').setNumberFormat('@');
+  }
+  return sheet;
+}
+
+function readAccessList(ss) {
+  var sheet = getOrCreateAccessSheet(ss);
+  var values = sheet.getDataRange().getValues();
+  var list = [];
+  for (var r = 1; r < values.length; r++) {
+    var code = String(values[r][0] !== undefined && values[r][0] !== null ? values[r][0] : '').replace(/\\D/g, '').trim();
+    var label = String(values[r][1] !== undefined && values[r][1] !== null ? values[r][1] : '').trim();
+    if (code.length >= 3) {
+      list.push({ code: code, label: label });
+    }
+  }
+  return list;
+}
+
+function findAuthorizedOperator(ss, rawCode) {
+  var clean = String(rawCode || '').replace(/\\D/g, '').trim();
+  if (!clean) return null;
+  var list = readAccessList(ss);
+  for (var i = 0; i < list.length; i++) {
+    if (list[i].code === clean) {
+      return { code: list[i].code, alias: list[i].label || list[i].code };
+    }
+  }
+  if (isValidAdminCode(clean)) {
+    return { code: clean, alias: 'Admin' };
+  }
+  return null;
 }
 
 function createRollingBackup(ssOrId) {
@@ -874,58 +940,138 @@ function jsonOut(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
-// LECTURA DEL HISTORIAL (solo administrador)
+// LECTURA:
+// - action=verify_code: valida un solo código contra la pestaña "Accesos" (sin exponer la lista)
+// - action=history (solo admin): devuelve historial completo + lista de "Accesos"
 function doGet(e) {
   try {
-    var code = (e && e.parameter && e.parameter.code) ? String(e.parameter.code) : '';
-    if (!isValidAdminCode(code)) {
-      return jsonOut({ ok: false, error: 'No autorizado' });
-    }
+    var action = (e && e.parameter && e.parameter.action) ? String(e.parameter.action) : 'history';
+    var code = (e && e.parameter && e.parameter.code) ? String(e.parameter.code).trim() : '';
     var ss = getOrCreateSpreadsheet();
+
+    if (action === 'verify_code') {
+      var authOp = findAuthorizedOperator(ss, code);
+      if (authOp) {
+        return jsonOut({ ok: true, version: 'v4', authorized: true, alias: authOp.alias });
+      }
+      return jsonOut({ ok: true, version: 'v4', authorized: false });
+    }
+
+    if (!isValidAdminCode(code)) {
+      return jsonOut({ ok: false, version: 'v4', error: 'No autorizado' });
+    }
+
     var sheet = ss.getSheets()[0];
     var values = sheet.getDataRange().getValues();
-    if (!values.length) {
-      return jsonOut({ ok: true, records: {} });
-    }
-
-    var col = detectColumnMap(values[0]);
     var records = {};
-    var lastDateISO = '';
 
-    for (var r = 1; r < values.length; r++) {
-      var row = values[r];
-      var parsedISO = parseCellDateToISO(row[col.date]);
-      if (parsedISO) lastDateISO = parsedISO;
-      var dateISO = parsedISO || lastDateISO;
-      var shift = String(row[col.shift] || '').trim();
-      if (!dateISO || SHIFTS.indexOf(shift) === -1) continue;
+    if (values.length > 0) {
+      var col = detectColumnMap(values[0]);
+      var lastDateISO = '';
 
-      var sp02Parsed = parseSp02Cell(row[col.sp02]);
-      var obs = (row[col.obs] !== undefined && row[col.obs] !== null) ? String(row[col.obs]).trim() : '';
-      var operatorName = (row[col.user] !== undefined && row[col.user] !== null) ? String(row[col.user]).trim() : '';
-      var ts = (row[col.updated] !== undefined && row[col.updated] !== null) ? String(row[col.updated]).trim() : '';
+      for (var r = 1; r < values.length; r++) {
+        var row = values[r];
+        var parsedISO = parseCellDateToISO(row[col.date]);
+        if (parsedISO) lastDateISO = parsedISO;
+        var dateISO = parsedISO || lastDateISO;
+        var shift = String(row[col.shift] || '').trim();
+        if (!dateISO || SHIFTS.indexOf(shift) === -1) continue;
 
-      if (sp02Parsed === '' && obs === '' && operatorName === '') continue;
-      if (!records[dateISO]) records[dateISO] = {};
-      records[dateISO][shift] = {
-        sp02: sp02Parsed,
-        observation: obs,
-        userCode: operatorName,
-        timestamp: ts
-      };
+        var sp02Parsed = parseSp02Cell(row[col.sp02]);
+        var obs = (row[col.obs] !== undefined && row[col.obs] !== null) ? String(row[col.obs]).trim() : '';
+        var operatorName = (row[col.user] !== undefined && row[col.user] !== null) ? String(row[col.user]).trim() : '';
+        var ts = (row[col.updated] !== undefined && row[col.updated] !== null) ? String(row[col.updated]).trim() : '';
+
+        if (sp02Parsed === '' && obs === '' && operatorName === '') continue;
+        if (!records[dateISO]) records[dateISO] = {};
+        records[dateISO][shift] = {
+          sp02: sp02Parsed,
+          observation: obs,
+          userCode: operatorName,
+          timestamp: ts
+        };
+      }
     }
-    return jsonOut({ ok: true, version: 'v3', records: records });
+
+    var accessList = readAccessList(ss);
+    return jsonOut({ ok: true, version: 'v4', records: records, accessList: accessList });
   } catch (err) {
-    return jsonOut({ ok: false, error: err.message });
+    return jsonOut({ ok: false, version: 'v4', error: err.message });
   }
 }
 
-// ESCRITURA / ACTUALIZACIÓN (sin borrar filas anteriores)
-// Guarda SP02 como número entero sin %, Observación y Operador (alias) como texto plano
+// ESCRITURA:
+// - set_access / remove_access (solo admin): modifica la pestaña "Accesos"
+// - edit (solo admin): corrige una fila en la planilla
+// - save / overwrite: valida obligatoriamente que el código exista en "Accesos"
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
+    var action = String(data.action || 'save');
     var ss = getOrCreateSpreadsheet();
+
+    // 1. Administración de pestaña "Accesos" (solo Admin)
+    if (action === 'set_access') {
+      if (!isValidAdminCode(data.adminCode)) {
+        return jsonOut({ ok: false, version: 'v4', error: 'No autorizado' });
+      }
+      var codeToAdd = String(data.code || '').replace(/\\D/g, '').trim();
+      var labelToAdd = String(data.label || '').trim();
+      if (codeToAdd.length < 3) {
+        return jsonOut({ ok: false, version: 'v4', error: 'El código debe tener al menos 3 dígitos' });
+      }
+      var accessSheet = getOrCreateAccessSheet(ss);
+      var rows = accessSheet.getDataRange().getValues();
+      var foundRow = -1;
+      for (var i = 1; i < rows.length; i++) {
+        var existingCode = String(rows[i][0] || '').replace(/\\D/g, '').trim();
+        if (existingCode === codeToAdd) {
+          foundRow = i + 1;
+          break;
+        }
+      }
+      if (foundRow === -1) {
+        accessSheet.appendRow([codeToAdd, labelToAdd]);
+        foundRow = accessSheet.getLastRow();
+      }
+      accessSheet.getRange(foundRow, 1).setNumberFormat('@').setValue(codeToAdd);
+      accessSheet.getRange(foundRow, 2).setNumberFormat('@').setValue(labelToAdd);
+      return jsonOut({ ok: true, version: 'v4', accessList: readAccessList(ss) });
+    }
+
+    if (action === 'remove_access') {
+      if (!isValidAdminCode(data.adminCode)) {
+        return jsonOut({ ok: false, version: 'v4', error: 'No autorizado' });
+      }
+      var codeToRemove = String(data.code || '').replace(/\\D/g, '').trim();
+      var accessSheetDel = getOrCreateAccessSheet(ss);
+      var rowsDel = accessSheetDel.getDataRange().getValues();
+      for (var j = rowsDel.length - 1; j >= 1; j--) {
+        var rowCode = String(rowsDel[j][0] || '').replace(/\\D/g, '').trim();
+        if (rowCode === codeToRemove) {
+          accessSheetDel.deleteRow(j + 1);
+        }
+      }
+      return jsonOut({ ok: true, version: 'v4', accessList: readAccessList(ss) });
+    }
+
+    // 2. Validación de permisos antes de escribir una medición
+    var operatorName = '';
+    if (action === 'edit') {
+      if (!isValidAdminCode(data.adminCode)) {
+        return jsonOut({ ok: false, version: 'v4', error: 'No autorizado para editar' });
+      }
+      operatorName = String(data.operatorName || data.operador || data.userCode || '').trim();
+    } else {
+      var rawUserCode = String(data.rawUserCode || data.userCode || '').trim();
+      var authOp = findAuthorizedOperator(ss, rawUserCode);
+      if (!authOp) {
+        return jsonOut({ ok: false, version: 'v4', error: 'Código no autorizado. No figura en la pestaña Accesos.' });
+      }
+      operatorName = authOp.alias;
+    }
+
+    // 3. Backup rotativo (máx. 5) y escritura en Sheet1
     createRollingBackup(ss);
 
     var sheet = ss.getSheets()[0];
@@ -941,7 +1087,6 @@ function doPost(e) {
     var shift = String(data.shift || '').trim();
     var sp02Num = parseSp02Cell(data.sp02);
     var obs = String(data.observation || data.obs || data.observacion || '').trim();
-    var operatorName = String(data.operatorName || data.operador || data.userCode || data.user || '').trim();
     var updatedAt = data.timestamp || new Date().toISOString();
 
     var lastDateISO = '';
@@ -968,24 +1113,18 @@ function doPost(e) {
       newRow[col.updated] = updatedAt;
       sheet.appendRow(newRow);
       targetRow = sheet.getLastRow();
-    } else {
-      sheet.getRange(targetRow, col.date + 1).setNumberFormat('@').setValue(dateDMY);
-      sheet.getRange(targetRow, col.shift + 1).setNumberFormat('@').setValue(shift);
-      sheet.getRange(targetRow, col.sp02 + 1).setNumberFormat('0').setValue(sp02Num);
-      sheet.getRange(targetRow, col.obs + 1).setNumberFormat('@').setValue(obs);
-      sheet.getRange(targetRow, col.user + 1).setNumberFormat('@').setValue(operatorName);
-      sheet.getRange(targetRow, col.updated + 1).setNumberFormat('@').setValue(updatedAt);
     }
 
-    // Asegurar formato limpio también en filas recién agregadas
     sheet.getRange(targetRow, col.date + 1).setNumberFormat('@').setValue(dateDMY);
+    sheet.getRange(targetRow, col.shift + 1).setNumberFormat('@').setValue(shift);
     sheet.getRange(targetRow, col.sp02 + 1).setNumberFormat('0').setValue(sp02Num);
     sheet.getRange(targetRow, col.obs + 1).setNumberFormat('@').setValue(obs);
     sheet.getRange(targetRow, col.user + 1).setNumberFormat('@').setValue(operatorName);
+    sheet.getRange(targetRow, col.updated + 1).setNumberFormat('@').setValue(updatedAt);
 
-    return jsonOut({ ok: true, version: 'v3', row: targetRow, sp02: sp02Num, operator: operatorName });
+    return jsonOut({ ok: true, version: 'v4', row: targetRow, sp02: sp02Num, operator: operatorName });
   } catch (err) {
-    return jsonOut({ ok: false, error: err.message });
+    return jsonOut({ ok: false, version: 'v4', error: err.message });
   }
 }`;
 
@@ -1030,6 +1169,7 @@ function doPost(e) {
         btnEditUserCode: document.getElementById('btn-edit-user-code'),
         operatorAliasHint: document.getElementById('operator-alias-hint'),
         formErrorMsg: document.getElementById('form-error-msg'),
+        btnSubmitRecord: document.getElementById('btn-submit-record'),
 
         // Preview modal
         previewModal: document.getElementById('preview-modal'),
@@ -1073,10 +1213,15 @@ function doPost(e) {
         historyTbody: document.getElementById('history-tbody'),
 
         // Access tab
+        accessDriveDot: document.getElementById('access-drive-dot'),
+        accessDriveStatus: document.getElementById('access-drive-status'),
+        btnRefreshAccess: document.getElementById('btn-refresh-access'),
         addCodeForm: document.getElementById('add-code-form'),
         newAllowedCode: document.getElementById('new-allowed-code'),
         newAllowedLabel: document.getElementById('new-allowed-label'),
+        btnAddCode: document.getElementById('btn-add-code'),
         accessErrorMsg: document.getElementById('access-error-msg'),
+        allowedCodesCount: document.getElementById('allowed-codes-count'),
         allowedCodesList: document.getElementById('allowed-codes-list'),
 
         // Drive tab
@@ -1133,7 +1278,6 @@ function doPost(e) {
         return 'Noche';
       }
 
-      // Resuelve SP02 a número entero limpio (ej: 0.95 -> 95, "95%" -> 95, 95 -> 95)
       function normalizeSp02Value(val) {
         if (val === '' || val === null || val === undefined) return '';
         if (typeof val === 'number' && !isNaN(val)) {
@@ -1153,12 +1297,7 @@ function doPost(e) {
         const operator = String(entry.operatorName ?? entry.operator ?? entry.operador ?? entry.userCode ?? entry.user ?? '').trim();
         const timestamp = String(entry.timestamp ?? '').trim();
         if (sp02 === '' && observation === '' && operator === '') return null;
-        return {
-          sp02,
-          observation,
-          userCode: operator,
-          timestamp
-        };
+        return { sp02, observation, userCode: operator, timestamp };
       }
 
       function loadRecords() {
@@ -1204,16 +1343,7 @@ function doPost(e) {
         localStorage.setItem(STORAGE_ALLOWED_CODES_KEY, JSON.stringify(list));
       }
 
-      function isCodeAuthorized(code) {
-        if (!code || !/^\d{3,}$/.test(code)) return false;
-        if (verifyAdminCode(code)) return true;
-        const allowed = loadAllowedCodes();
-        if (allowed.length === 0) return true;
-        return allowed.some((item) => item.code === code);
-      }
-
-      // Devuelve el Alias si el código lo tiene configurado; si no, devuelve el código
-      function resolveOperatorName(codeOrName) {
+      function resolveOperatorNameLocal(codeOrName) {
         const clean = String(codeOrName || '').trim();
         if (!clean) return '';
         const allowed = loadAllowedCodes();
@@ -1221,19 +1351,21 @@ function doPost(e) {
         if (match && match.label && match.label.trim()) {
           return match.label.trim();
         }
+        const cachedCode = localStorage.getItem(STORAGE_USER_CODE_KEY) || '';
+        const cachedAlias = localStorage.getItem(STORAGE_USER_ALIAS_KEY) || '';
+        if (clean === cachedCode && cachedAlias) return cachedAlias;
         return clean;
       }
 
-      function updateOperatorAliasHint() {
+      function updateOperatorAliasHint(explicitAlias = '') {
         const code = el.inputUserCode.value.trim();
         if (!code) {
           el.operatorAliasHint.classList.add('hidden');
           return;
         }
-        const allowed = loadAllowedCodes();
-        const match = allowed.find((item) => item.code === code);
-        if (match && match.label && match.label.trim()) {
-          el.operatorAliasHint.textContent = `Se guardará en planilla como: ${match.label.trim()}`;
+        const alias = explicitAlias || resolveOperatorNameLocal(code);
+        if (alias && alias !== code) {
+          el.operatorAliasHint.textContent = `Operador identificado: ${alias}`;
           el.operatorAliasHint.classList.remove('hidden');
         } else {
           el.operatorAliasHint.classList.add('hidden');
@@ -1261,7 +1393,7 @@ function doPost(e) {
       }
 
       // =========================================================================
-      // 5. SINCRONIZACIÓN CON GOOGLE DRIVE (ESCRITURA Y LECTURA REAL)
+      // 5. SINCRONIZACIÓN CON GOOGLE DRIVE (VALIDACIÓN DE ACCESOS + HISTORIAL)
       // =========================================================================
       function updateSyncStatusIndicator(state, text) {
         el.syncStatusText.textContent = text;
@@ -1271,42 +1403,6 @@ function doPost(e) {
           state === 'error' ? 'bg-red-400' :
           'bg-neutral-500'
         );
-      }
-
-      async function syncToDriveInBackground(payload) {
-        const endpoint = getSyncEndpoint();
-        if (!endpoint.startsWith('https://')) {
-          updateSyncStatusIndicator('local', 'Guardado local (Drive pendiente)');
-          return;
-        }
-        updateSyncStatusIndicator('pending', 'Sincronizando con Drive...');
-        try {
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            redirect: 'follow',
-            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify(payload)
-          });
-          const rawText = await res.text();
-          let json = null;
-          try {
-            json = JSON.parse(rawText);
-          } catch (_) {
-            throw new Error('Permisos de Apps Script (devolvió HTML en vez de JSON)');
-          }
-          if (!json || !json.ok) {
-            throw new Error((json && json.error) || 'Error al escribir en Drive');
-          }
-          if (json.version !== 'v3') {
-            updateSyncStatusIndicator('pending', 'Drive desactualizado (publicar nueva versión)');
-            showToast('Apps Script desactualizado', 'Copiá el script de Drive / Backup y publicá una Nueva versión en script.google.com.');
-          } else {
-            updateSyncStatusIndicator('synced', 'Sincronizado con Drive');
-          }
-        } catch (err) {
-          updateSyncStatusIndicator('error', 'Error al guardar en Drive (copia local)');
-          showToast('Guardado solo en este dispositivo', err.message || 'Revisá los permisos del Apps Script');
-        }
       }
 
       function setHistoryDriveBanner(state, text) {
@@ -1319,16 +1415,104 @@ function doPost(e) {
         );
       }
 
+      function setAccessDriveBanner(state, text) {
+        el.accessDriveStatus.textContent = text;
+        el.accessDriveDot.className = 'w-2 h-2 rounded-full shrink-0 ' + (
+          state === 'ok' ? 'bg-emerald-400' :
+          state === 'loading' ? 'bg-amber-400 animate-pulse' :
+          state === 'error' ? 'bg-red-400' :
+          'bg-neutral-500'
+        );
+      }
+
+      // Valida un código individual contra la pestaña "Accesos" en Drive (sin exponer la lista completa)
+      async function verifyOperatorCodeInDrive(code) {
+        const endpoint = getSyncEndpoint();
+        if (!endpoint.startsWith('https://')) {
+          return { ok: false, error: 'Google Drive no está configurado.' };
+        }
+        try {
+          const url = `${endpoint}?action=verify_code&code=${encodeURIComponent(code)}&t=${Date.now()}`;
+          const res = await fetch(url, { method: 'GET', redirect: 'follow' });
+          const rawText = await res.text();
+          let json = null;
+          try {
+            json = JSON.parse(rawText);
+          } catch (_) {
+            return { ok: false, error: 'El Apps Script devolvió HTML. Verificá los permisos de despliegue.' };
+          }
+          if (json.version !== 'v4') {
+            return {
+              ok: false,
+              error: 'Apps Script desactualizado. El administrador debe copiar el Script v4 (Drive / Backup) y publicar una Nueva versión.'
+            };
+          }
+          return {
+            ok: true,
+            authorized: !!json.authorized,
+            alias: json.alias || code
+          };
+        } catch (_) {
+          return { ok: false, error: 'Sin conexión con Drive. Necesitás internet para validar tu código autorizado.' };
+        }
+      }
+
+      async function postToDrive(payload) {
+        const endpoint = getSyncEndpoint();
+        if (!endpoint.startsWith('https://')) {
+          throw new Error('Google Drive no está configurado.');
+        }
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const rawText = await res.text();
+        let json = null;
+        try {
+          json = JSON.parse(rawText);
+        } catch (_) {
+          throw new Error('Permisos de Apps Script (devolvió HTML en vez de JSON)');
+        }
+        if (!json || !json.ok) {
+          throw new Error((json && json.error) || 'Error al escribir en Drive');
+        }
+        return json;
+      }
+
+      async function syncToDriveInBackground(payload) {
+        updateSyncStatusIndicator('pending', 'Sincronizando con Drive...');
+        try {
+          const json = await postToDrive(payload);
+          if (json.version !== 'v4') {
+            updateSyncStatusIndicator('pending', 'Apps Script desactualizado (publicar v4)');
+            showToast('Apps Script desactualizado', 'Copiá el Script v4 de Drive / Backup y publicá una Nueva versión.');
+          } else {
+            updateSyncStatusIndicator('synced', 'Sincronizado con Drive');
+          }
+          return { ok: true, json };
+        } catch (err) {
+          updateSyncStatusIndicator('error', 'Error al guardar en Drive');
+          showToast('No se guardó en Drive', err.message || 'Revisá el código autorizado o los permisos.');
+          return { ok: false, error: err.message };
+        }
+      }
+
       async function fetchFromDriveAndMerge(adminCode) {
         const endpoint = getSyncEndpoint();
         if (!endpoint.startsWith('https://')) {
           setHistoryDriveBanner('idle', 'Drive no configurado (mostrando copia local)');
+          setAccessDriveBanner('idle', 'Drive no configurado');
           renderHistoryTable(true);
+          renderAllowedCodes();
           return;
         }
 
         el.btnRefreshDrive.disabled = true;
-        setHistoryDriveBanner('loading', 'Leyendo registroSPO2 desde Drive...');
+        el.btnRefreshAccess.disabled = true;
+        setHistoryDriveBanner('loading', 'Leyendo registroSPO2 y Accesos desde Drive...');
+        setAccessDriveBanner('loading', 'Leyendo pestaña Accesos...');
 
         try {
           const url = `${endpoint}?action=history&code=${encodeURIComponent(adminCode)}&t=${Date.now()}`;
@@ -1345,7 +1529,7 @@ function doPost(e) {
             throw new Error((json && json.error) || 'Respuesta inválida de Drive');
           }
 
-          // Drive es fuente de verdad para cualquier celda presente en la planilla
+          // Historial desde Drive
           const localRecords = loadRecords();
           const remoteRecords = json.records;
           const merged = { ...localRecords };
@@ -1356,27 +1540,38 @@ function doPost(e) {
             SHIFTS.forEach((sh) => {
               if (dayRemote && dayRemote[sh]) {
                 const norm = normalizeRecordEntry(dayRemote[sh]);
-                if (norm) {
-                  merged[dateISO][sh] = norm;
-                }
+                if (norm) merged[dateISO][sh] = norm;
               }
             });
           });
-
           saveRecords(merged);
+
+          // Lista de Accesos desde Drive (pestaña "Accesos")
+          if (Array.isArray(json.accessList)) {
+            saveAllowedCodes(json.accessList);
+            setAccessDriveBanner('ok', `Sincronizado con pestaña Accesos (${json.accessList.length} habilitado${json.accessList.length === 1 ? '' : 's'})`);
+          } else {
+            setAccessDriveBanner('error', 'Actualizá el Apps Script a v4 para sincronizar Accesos');
+          }
+
           const countDays = Object.keys(remoteRecords).length;
-          if (json.version !== 'v3') {
-            setHistoryDriveBanner('error', 'Apps Script desactualizado: copiá el nuevo código y publicá Nueva versión');
+          if (json.version !== 'v4') {
+            setHistoryDriveBanner('error', 'Apps Script desactualizado: copiá el Script v4 y publicá Nueva versión');
           } else {
             setHistoryDriveBanner('ok', `Sincronizado con Drive (${countDays} día${countDays === 1 ? '' : 's'} en planilla)`);
           }
           updateSyncStatusIndicator('synced', 'Drive conectado');
           renderHistoryTable(true);
+          renderAllowedCodes();
+          updateOperatorAliasHint();
         } catch (err) {
           setHistoryDriveBanner('error', `Error Drive: ${err.message || 'No se pudo leer'}`);
+          setAccessDriveBanner('error', `Error Drive: ${err.message || 'No se pudo leer'}`);
           renderHistoryTable(true);
+          renderAllowedCodes();
         } finally {
           el.btnRefreshDrive.disabled = false;
+          el.btnRefreshAccess.disabled = false;
         }
       }
 
@@ -1524,39 +1719,48 @@ function doPost(e) {
         el.previewModal.classList.remove('flex');
       }
 
-      function commitRecord(record, isOverwrite = false) {
-        const records = loadRecords();
-        if (!records[record.dateISO]) records[record.dateISO] = {};
+      async function commitRecord(record, isOverwrite = false) {
         const timestamp = new Date().toISOString();
 
-        records[record.dateISO][record.shift] = {
-          sp02: record.sp02,
-          observation: record.observation,
-          userCode: record.operatorName,
-          timestamp
-        };
-        saveRecords(records);
-
-        // Guardar el código numérico del usuario en caché del dispositivo
-        if (/^\d{3,}$/.test(record.rawUserCode || '')) {
-          localStorage.setItem(STORAGE_USER_CODE_KEY, record.rawUserCode);
-          initCachedUserCode();
-        }
-
-        // Enviar a Drive en segundo plano (SP02 entero sin %, Observación texto plano, Operador = alias)
-        syncToDriveInBackground({
+        // Guardar en Drive validando el código en el servidor
+        const syncRes = await syncToDriveInBackground({
           action: isOverwrite ? 'overwrite' : 'save',
           dateISO: record.dateISO,
           shift: record.shift,
           sp02: record.sp02,
           observation: record.observation,
           obs: record.observation,
+          rawUserCode: record.rawUserCode,
           operatorName: record.operatorName,
           operador: record.operatorName,
           userCode: record.operatorName,
           user: record.operatorName,
           timestamp
         });
+
+        if (!syncRes.ok) {
+          showFormError(syncRes.error || 'No se pudo guardar en Drive.');
+          return;
+        }
+
+        const finalOperator = (syncRes.json && syncRes.json.operator) ? syncRes.json.operator : record.operatorName;
+
+        // Guardar copia local + caché de usuario autorizado
+        const records = loadRecords();
+        if (!records[record.dateISO]) records[record.dateISO] = {};
+        records[record.dateISO][record.shift] = {
+          sp02: record.sp02,
+          observation: record.observation,
+          userCode: finalOperator,
+          timestamp
+        };
+        saveRecords(records);
+
+        if (/^\d{3,}$/.test(record.rawUserCode || '')) {
+          localStorage.setItem(STORAGE_USER_CODE_KEY, record.rawUserCode);
+          localStorage.setItem(STORAGE_USER_ALIAS_KEY, finalOperator);
+          initCachedUserCode();
+        }
 
         // Reset limpio del formulario (manteniendo fecha, turno y código en caché)
         el.inputSp02.value = 96;
@@ -1568,12 +1772,12 @@ function doPost(e) {
 
         showToast(
           isOverwrite ? 'Registro sobreescrito' : 'Registro guardado',
-          `${formatISOToDMY(record.dateISO)} · ${record.shift} · ${record.sp02}% (${record.operatorName})`
+          `${formatISOToDMY(record.dateISO)} · ${record.shift} · ${record.sp02}% (${finalOperator})`
         );
       }
 
       // =========================================================================
-      // 8. PANEL ADMINISTRADOR: HISTORIAL, ACCESOS Y DRIVE
+      // 8. PANEL ADMINISTRADOR: HISTORIAL, ACCESOS (DRIVE) Y BACKUP
       // =========================================================================
       function openAuthModal() {
         el.inputAdminCode.value = '';
@@ -1701,7 +1905,6 @@ function doPost(e) {
           });
         });
 
-        // Listeners de edición por fila
         el.historyTbody.querySelectorAll('.btn-edit-row').forEach((btn) => {
           btn.addEventListener('click', () => {
             openEditModal(btn.dataset.editDate, btn.dataset.editShift);
@@ -1713,7 +1916,7 @@ function doPost(e) {
         }
       }
 
-      // Modal de corrección de registro
+      // Modal de corrección de registro (Admin)
       function openEditModal(dateISO, shift) {
         const records = loadRecords();
         const existing = (records[dateISO] && records[dateISO][shift]) ? records[dateISO][shift] : null;
@@ -1722,7 +1925,7 @@ function doPost(e) {
         el.editSlotLabel.textContent = `${formatISOToDMY(dateISO)} · ${shift}`;
         el.editSp02.value = (existing && existing.sp02 !== '') ? normalizeSp02Value(existing.sp02) : 96;
         el.editObs.value = existing ? (existing.observation || '') : '';
-        el.editUser.value = existing ? (existing.userCode || '') : resolveOperatorName(localStorage.getItem(STORAGE_USER_CODE_KEY) || '');
+        el.editUser.value = existing ? (existing.userCode || '') : resolveOperatorNameLocal(localStorage.getItem(STORAGE_USER_CODE_KEY) || '');
         el.editErrorMsg.classList.add('hidden');
 
         el.editModal.classList.remove('hidden');
@@ -1737,12 +1940,13 @@ function doPost(e) {
 
       function renderAllowedCodes() {
         const list = loadAllowedCodes();
+        el.allowedCodesCount.textContent = `${list.length} código${list.length === 1 ? '' : 's'}`;
         el.allowedCodesList.innerHTML = '';
 
         if (list.length === 0) {
           el.allowedCodesList.innerHTML = `
-            <p class="text-xs text-neutral-400 bg-black/60 border border-neutral-800 rounded-xl p-3">
-              No hay códigos cargados aún (cualquier código numérico de 3+ dígitos puede cargar). Agregá al menos un código con su alias para activar la lista blanca.
+            <p class="text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/30 rounded-xl p-3 leading-relaxed">
+              No hay códigos registrados en la pestaña <strong>Accesos</strong>. Ningún operador podrá cargar datos hasta que agregues al menos un código aquí (o directamente en Google Sheets).
             </p>
           `;
           return;
@@ -1766,16 +1970,31 @@ function doPost(e) {
           `;
           row.querySelector('button').addEventListener('click', () => {
             openConfirmModal({
-              title: '¿Revocar acceso?',
-              message: `El código ${item.code}${item.label ? ` (${item.label})` : ''} dejará de poder guardar mediciones.`,
+              title: '¿Revocar acceso en Drive?',
+              message: `El código ${item.code}${item.label ? ` (${item.label})` : ''} será eliminado de la pestaña Accesos y no podrá volver a cargar datos desde ningún dispositivo.`,
               yesText: 'Sí, revocar',
               noText: 'No, mantener',
-              onYes: () => {
-                const updated = loadAllowedCodes().filter((c) => c.code !== item.code);
-                saveAllowedCodes(updated);
-                renderAllowedCodes();
-                updateOperatorAliasHint();
-                showToast('Acceso revocado', `Código ${item.code} eliminado.`);
+              onYes: async () => {
+                setAccessDriveBanner('loading', `Revocando código ${item.code} en Drive...`);
+                try {
+                  const json = await postToDrive({
+                    action: 'remove_access',
+                    adminCode: activeAdminCode,
+                    code: item.code
+                  });
+                  if (Array.isArray(json.accessList)) {
+                    saveAllowedCodes(json.accessList);
+                  } else {
+                    saveAllowedCodes(loadAllowedCodes().filter((c) => c.code !== item.code));
+                  }
+                  setAccessDriveBanner('ok', 'Código revocado en Drive');
+                  renderAllowedCodes();
+                  updateOperatorAliasHint();
+                  showToast('Acceso revocado', `Código ${item.code} eliminado de la planilla Accesos.`);
+                } catch (err) {
+                  setAccessDriveBanner('error', err.message || 'Error al revocar en Drive');
+                  showToast('Error al revocar', err.message || 'Verificá la versión v4 del Apps Script.');
+                }
               }
             });
           });
@@ -1903,8 +2122,8 @@ function doPost(e) {
           el.inputUserCode.select();
         });
 
-        // Envío del formulario principal -> Preview
-        el.form.addEventListener('submit', (e) => {
+        // Envío del formulario principal -> Validación estricta contra pestaña "Accesos" -> Preview
+        el.form.addEventListener('submit', async (e) => {
           e.preventDefault();
           showFormError('');
 
@@ -1921,11 +2140,25 @@ function doPost(e) {
           if (!/^\d{3,}$/.test(rawUserCode)) {
             return showFormError('El código de operador debe tener al menos 3 dígitos.');
           }
-          if (!isCodeAuthorized(rawUserCode)) {
-            return showFormError('Código no autorizado. Solicitá el alta al administrador.');
+
+          // Validar código en tiempo real contra la pestaña "Accesos" de Google Drive
+          el.btnSubmitRecord.disabled = true;
+          el.btnSubmitRecord.textContent = 'Verificando código...';
+
+          const check = await verifyOperatorCodeInDrive(rawUserCode);
+
+          el.btnSubmitRecord.disabled = false;
+          el.btnSubmitRecord.textContent = 'Guardar registro';
+
+          if (!check.ok) {
+            return showFormError(check.error);
+          }
+          if (!check.authorized) {
+            return showFormError('Código no autorizado. Tu código no figura en la pestaña Accesos.');
           }
 
-          const operatorName = resolveOperatorName(rawUserCode);
+          const operatorName = check.alias || rawUserCode;
+          updateOperatorAliasHint(operatorName);
 
           openPreviewModal({
             dateISO,
@@ -2000,14 +2233,17 @@ function doPost(e) {
         el.btnRefreshDrive.addEventListener('click', () => {
           if (activeAdminCode) fetchFromDriveAndMerge(activeAdminCode);
         });
+        el.btnRefreshAccess.addEventListener('click', () => {
+          if (activeAdminCode) fetchFromDriveAndMerge(activeAdminCode);
+        });
         el.btnExportCsv.addEventListener('click', exportCsv);
 
-        // Gestión de códigos autorizados + Alias
+        // Gestión de códigos autorizados en la pestaña "Accesos" de Drive
         el.newAllowedCode.addEventListener('input', () => {
           el.newAllowedCode.value = el.newAllowedCode.value.replace(/\D/g, '');
           el.accessErrorMsg.classList.add('hidden');
         });
-        el.addCodeForm.addEventListener('submit', (e) => {
+        el.addCodeForm.addEventListener('submit', async (e) => {
           e.preventDefault();
           const code = el.newAllowedCode.value.trim();
           const label = el.newAllowedLabel.value.trim();
@@ -2018,23 +2254,43 @@ function doPost(e) {
             return;
           }
 
-          const list = loadAllowedCodes();
-          const existingIdx = list.findIndex((c) => c.code === code);
-          if (existingIdx !== -1) {
-            list[existingIdx].label = label;
-            saveAllowedCodes(list);
-            showToast('Alias actualizado', `Código ${code} → ${label || 'sin alias'}`);
-          } else {
-            list.push({ code, label });
-            saveAllowedCodes(list);
-            showToast('Código habilitado', `${code}${label ? ` (${label})` : ''}`);
-          }
+          el.btnAddCode.disabled = true;
+          el.btnAddCode.textContent = 'Guardando...';
+          setAccessDriveBanner('loading', `Guardando código ${code} en Drive...`);
 
-          el.newAllowedCode.value = '';
-          el.newAllowedLabel.value = '';
-          el.accessErrorMsg.classList.add('hidden');
-          renderAllowedCodes();
-          updateOperatorAliasHint();
+          try {
+            const json = await postToDrive({
+              action: 'set_access',
+              adminCode: activeAdminCode,
+              code,
+              label
+            });
+
+            if (Array.isArray(json.accessList)) {
+              saveAllowedCodes(json.accessList);
+            } else {
+              const list = loadAllowedCodes();
+              const idx = list.findIndex((c) => c.code === code);
+              if (idx !== -1) list[idx].label = label;
+              else list.push({ code, label });
+              saveAllowedCodes(list);
+            }
+
+            el.newAllowedCode.value = '';
+            el.newAllowedLabel.value = '';
+            el.accessErrorMsg.classList.add('hidden');
+            setAccessDriveBanner('ok', `Sincronizado con pestaña Accesos (${loadAllowedCodes().length} habilitado${loadAllowedCodes().length === 1 ? '' : 's'})`);
+            renderAllowedCodes();
+            updateOperatorAliasHint();
+            showToast('Guardado en Drive', `Código ${code}${label ? ` (${label})` : ''} habilitado.`);
+          } catch (err) {
+            el.accessErrorMsg.textContent = err.message || 'No se pudo guardar en Drive.';
+            el.accessErrorMsg.classList.remove('hidden');
+            setAccessDriveBanner('error', err.message || 'Error al guardar en Drive');
+          } finally {
+            el.btnAddCode.disabled = false;
+            el.btnAddCode.textContent = 'Guardar en Drive';
+          }
         });
 
         // Drive tab acciones
@@ -2050,7 +2306,7 @@ function doPost(e) {
         el.btnCopyGas.addEventListener('click', async () => {
           try {
             await navigator.clipboard.writeText(GOOGLE_APPS_SCRIPT_SOURCE);
-            showToast('Script copiado', 'Pegalo en Code.gs en script.google.com y publicá Nueva versión.');
+            showToast('Script v4 copiado', 'Pegalo en Code.gs en script.google.com y publicá Nueva versión.');
           } catch (_) {
             showToast('No se pudo copiar automático', 'Seleccioná el texto del recuadro y copialo manualmente.');
           }
@@ -2078,7 +2334,7 @@ function doPost(e) {
             return;
           }
 
-          const operatorName = resolveOperatorName(rawUser);
+          const operatorName = resolveOperatorNameLocal(rawUser);
           const { dateISO, shift, existing } = editingContext;
           const prevSummary = existing
             ? `${normalizeSp02Value(existing.sp02)}% · ${existing.observation || 'Sin obs.'} · Op: ${existing.userCode || '—'}`
@@ -2094,20 +2350,11 @@ function doPost(e) {
             `,
             yesText: 'Sí, guardar cambio',
             noText: 'No, volver',
-            onYes: () => {
-              const records = loadRecords();
-              if (!records[dateISO]) records[dateISO] = {};
+            onYes: async () => {
               const timestamp = new Date().toISOString();
-              records[dateISO][shift] = {
-                sp02: sp02Num,
-                observation: obs,
-                userCode: operatorName,
-                timestamp
-              };
-              saveRecords(records);
-
-              syncToDriveInBackground({
+              const syncRes = await syncToDriveInBackground({
                 action: 'edit',
+                adminCode: activeAdminCode,
                 dateISO,
                 shift,
                 sp02: sp02Num,
@@ -2119,6 +2366,18 @@ function doPost(e) {
                 user: operatorName,
                 timestamp
               });
+
+              if (!syncRes.ok) return;
+
+              const records = loadRecords();
+              if (!records[dateISO]) records[dateISO] = {};
+              records[dateISO][shift] = {
+                sp02: sp02Num,
+                observation: obs,
+                userCode: operatorName,
+                timestamp
+              };
+              saveRecords(records);
 
               closeEditModal();
               renderHistoryTable(false);
