@@ -109,7 +109,7 @@
       </div>
 
       <div class="flex items-center gap-1.5 shrink-0">
-        <!-- Botón instalar PWA (visible cuando Chrome lo habilita) -->
+        <!-- Botón instalar PWA -->
         <button
           id="btn-install-pwa"
           type="button"
@@ -307,6 +307,7 @@
             Cambiar
           </button>
         </div>
+        <p id="operator-alias-hint" class="hidden text-xs font-semibold text-emerald-400/90"></p>
         <p id="form-error-msg" class="hidden text-xs font-semibold text-red-400 pt-0.5"></p>
       </section>
 
@@ -372,7 +373,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: CONFIRMACIÓN SÍ / NO (SOBREESCRITURA / GENÉRICO) ==================== -->
+  <!-- ==================== MODAL 2: CONFIRMACIÓN SÍ / NO ==================== -->
   <div id="confirm-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm bg-[#121212] border border-amber-500/40 rounded-3xl p-5 space-y-4 shadow-2xl">
       <div class="flex items-start gap-3">
@@ -454,7 +455,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL 4: PANEL ADMINISTRADOR (HISTORIAL / ACCESOS / DRIVE) ==================== -->
+  <!-- ==================== MODAL 4: PANEL ADMINISTRADOR ==================== -->
   <div id="admin-modal" class="fixed inset-0 z-50 hidden flex-col bg-black">
     <!-- Cabecera fija del modal -->
     <div class="bg-[#0d0d0d] border-b border-neutral-800 px-4 py-3">
@@ -533,7 +534,7 @@
               <th class="px-2.5 py-2.5 text-center whitespace-nowrap">Turno</th>
               <th class="px-2.5 py-2.5 text-center whitespace-nowrap">SP02</th>
               <th class="px-2.5 py-2.5 text-left min-w-[140px]">Observación</th>
-              <th class="px-2 py-2.5 text-center whitespace-nowrap">Op.</th>
+              <th class="px-2 py-2.5 text-center whitespace-nowrap">Operador</th>
               <th class="px-2 py-2.5 text-center whitespace-nowrap">Acción</th>
             </tr>
           </thead>
@@ -542,12 +543,12 @@
       </div>
     </div>
 
-    <!-- Contenido Pestaña 2: Accesos (Lista blanca de códigos) -->
+    <!-- Contenido Pestaña 2: Accesos (Lista blanca de códigos + Alias) -->
     <div id="tab-access" class="hidden flex-1 overflow-y-auto max-w-4xl w-full mx-auto px-4 py-4 space-y-4">
       <div class="bg-[#121212] border border-neutral-800 rounded-2xl p-4 space-y-3">
         <div>
-          <h3 class="text-sm font-extrabold text-white">Habilitar código de operador</h3>
-          <p class="text-xs text-neutral-400 mt-0.5">Solo los códigos habilitados (mínimo 3 dígitos) pueden guardar mediciones. Tu código de administrador siempre tiene acceso.</p>
+          <h3 class="text-sm font-extrabold text-white">Habilitar código de operador y alias</h3>
+          <p class="text-xs text-neutral-400 mt-0.5">Solo los códigos habilitados (mínimo 3 dígitos) pueden guardar mediciones. En la planilla se guardará el <strong class="text-neutral-200">Alias</strong> en lugar del número. Si cargás un código existente, se actualiza su alias.</p>
         </div>
         <form id="add-code-form" class="grid grid-cols-1 sm:grid-cols-3 gap-2" novalidate>
           <input
@@ -561,14 +562,14 @@
             id="new-allowed-label"
             type="text"
             maxlength="30"
-            placeholder="Nombre / Alias (opcional)"
+            placeholder="Alias (ej: Ale, Fer, Vir)"
             class="bg-black border border-neutral-700 focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none"
           />
           <button
             type="submit"
             class="py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-neutral-950 text-sm font-extrabold transition-all"
           >
-            Agregar código
+            Guardar código
           </button>
         </form>
         <p id="access-error-msg" class="hidden text-xs font-semibold text-red-400"></p>
@@ -590,13 +591,13 @@
           </span>
         </div>
         <p class="text-xs text-neutral-400 leading-relaxed">
-          La URL de Google Apps Script está preconfigurada en el código (no editable desde la app). Cada guardado o corrección actualiza la planilla <strong class="text-neutral-200">registroSPO2</strong> en la raíz de tu Drive y rota automáticamente hasta <strong class="text-neutral-200">5 backups</strong> en <strong class="text-neutral-200">Backups_registroSPO2</strong> sin borrar nunca datos anteriores.
+          La planilla <strong class="text-neutral-200">registroSPO2</strong> guarda SP02 como número limpio (ej. <strong class="text-neutral-200">95</strong>), Observación como texto plano y Operador con su <strong class="text-neutral-200">Alias</strong>. Cada guardado rota automáticamente hasta <strong class="text-neutral-200">5 backups</strong> en <strong class="text-neutral-200">Backups_registroSPO2</strong>.
         </p>
       </div>
 
       <div class="bg-[#121212] border border-neutral-800 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between gap-2 flex-wrap">
-          <h3 class="text-sm font-extrabold text-white">Script para Google Drive</h3>
+          <h3 class="text-sm font-extrabold text-white">Script actualizado para Google Drive</h3>
           <div class="flex items-center gap-1.5">
             <button
               id="btn-test-drive-url"
@@ -615,7 +616,7 @@
           </div>
         </div>
         <p class="text-xs text-neutral-400 leading-relaxed">
-          En <strong class="text-neutral-200">script.google.com</strong> implementá este código como <em>App web</em> con <strong>Ejecutar como: Yo</strong> y <strong>Quién tiene acceso: Cualquier usuario</strong>. Usá <em>Probar URL</em> para verificar si responde JSON correctamente.
+          Reemplazá el código en <strong class="text-neutral-200">script.google.com</strong> (<code>Code.gs</code>), guardá y publicá una <strong>Nueva versión</strong> en <em>Deploy → Manage deployments → Edit → New version</em>.
         </p>
         <pre id="gas-code-preview" class="bg-black border border-neutral-800 rounded-xl p-3 text-[11px] leading-relaxed text-emerald-300 overflow-x-auto max-h-72 select-all"></pre>
       </div>
@@ -661,11 +662,11 @@
 
         <!-- Operador en edición -->
         <div class="space-y-1.5">
-          <label for="edit-user" class="text-xs font-bold text-neutral-400">Código de operador</label>
+          <label for="edit-user" class="text-xs font-bold text-neutral-400">Operador (Alias o Código)</label>
           <input
             id="edit-user"
-            type="tel"
-            inputmode="numeric"
+            type="text"
+            placeholder="Ej: Ale"
             class="w-full bg-black border border-neutral-700 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-sm font-bold text-white outline-none"
           />
         </div>
@@ -688,7 +689,7 @@
         <button id="btn-close-pwa-help" type="button" class="text-neutral-400 hover:text-white text-lg font-bold px-2">✕</button>
       </div>
       <ol class="text-xs text-neutral-300 space-y-2.5 list-decimal list-inside leading-relaxed">
-        <li>Abrí esta web app directamente en <strong>Google Chrome</strong> (sobre <strong>HTTPS</strong>, por ejemplo GitHub Pages, Netlify o Cloudflare Pages).</li>
+        <li>Abrí esta web app directamente en <strong>Google Chrome</strong> (sobre <strong>HTTPS</strong>, por ejemplo Vercel, GitHub Pages o Netlify).</li>
         <li>Si aparece el botón verde <strong>Instalar</strong> arriba, tocalo.</li>
         <li>Si no aparece, tocá el menú <strong>⋮</strong> (arriba a la derecha en Chrome) y elegí <strong>"Instalar aplicación"</strong> o <strong>"Añadir a la pantalla de inicio"</strong>.</li>
         <li><em>Nota:</em> Si abrís el archivo como <code>file://</code> o dentro de una vista previa/iframe, Chrome bloquea la instalación PWA por seguridad.</li>
@@ -699,7 +700,7 @@
     </div>
   </div>
 
-  <!-- Toast de notificaciones (reemplaza alert()) -->
+  <!-- Toast de notificaciones -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] hidden max-w-[92vw] w-max bg-neutral-900 border border-neutral-700 text-white px-4 py-3 rounded-2xl shadow-2xl">
     <p id="toast-title" class="text-xs font-extrabold text-emerald-400"></p>
     <p id="toast-body" class="text-xs text-neutral-300 mt-0.5"></p>
@@ -718,7 +719,6 @@
 
       const SHIFTS = ['Mañana', 'Tarde', 'Noche'];
 
-      // Opciones de observación solicitadas
       const POSITION_OPTIONS = [
         'Rotado lateral derecho',
         'Rotado lateral izquierdo',
@@ -762,7 +762,7 @@
       }
 
       // =========================================================================
-      // 2. CÓDIGO DE GOOGLE APPS SCRIPT (LECTURA + ESCRITURA + 5 BACKUPS)
+      // 2. CÓDIGO DE GOOGLE APPS SCRIPT (SP02 ENTERO + OBS/OPERADOR TEXTO PLANO)
       // =========================================================================
       const GOOGLE_APPS_SCRIPT_SOURCE = `// Google Apps Script para Registro SP02
 // Planilla en raíz de Drive: "registroSPO2" | Carpeta backups: "Backups_registroSPO2" (máx. 5)
@@ -793,12 +793,13 @@ function getOrCreateSpreadsheet() {
   return ss;
 }
 
-function createRollingBackup(ss) {
+function createRollingBackup(ssOrId) {
+  var fileId = (typeof ssOrId === 'string') ? ssOrId : ssOrId.getId();
   var root = DriveApp.getRootFolder();
   var folders = root.getFoldersByName(BACKUP_FOLDER_NAME);
   var folder = folders.hasNext() ? folders.next() : root.createFolder(BACKUP_FOLDER_NAME);
 
-  var file = DriveApp.getFileById(ss.getId());
+  var file = DriveApp.getFileById(fileId);
   var stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'yyyy-MM-dd_HH-mm-ss');
   file.makeCopy(SPREADSHEET_NAME + '_backup_' + stamp, folder);
 
@@ -829,9 +830,44 @@ function parseCellDateToISO(val) {
   return '';
 }
 
+function parseSp02Cell(val) {
+  if (val === '' || val === null || val === undefined) return '';
+  if (typeof val === 'number' && !isNaN(val)) {
+    return (val > 0 && val <= 1) ? Math.round(val * 100) : Math.round(val);
+  }
+  var cleaned = String(val).replace('%', '').replace(',', '.').trim();
+  if (cleaned === '') return '';
+  var num = Number(cleaned);
+  if (isNaN(num)) return cleaned;
+  return (num > 0 && num <= 1) ? Math.round(num * 100) : Math.round(num);
+}
+
 function formatISOToDMY(iso) {
   var p = String(iso).split('-');
   return p.length === 3 ? (p[2] + '/' + p[1] + '/' + p[0]) : iso;
+}
+
+function normalizeHeader(h) {
+  return String(h || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\\u0300-\\u036f]/g, '')
+    .trim();
+}
+
+function detectColumnMap(headerRow) {
+  var map = { date: 0, shift: 1, sp02: 2, obs: 3, user: 4, updated: 5 };
+  if (!headerRow || !headerRow.length) return map;
+  for (var i = 0; i < headerRow.length; i++) {
+    var h = normalizeHeader(headerRow[i]);
+    if (h === 'fecha') map.date = i;
+    else if (h === 'turno') map.shift = i;
+    else if (h === 'sp02' || h === 'spo2') map.sp02 = i;
+    else if (h.indexOf('observacion') !== -1) map.obs = i;
+    else if (h.indexOf('operador') !== -1 || h === 'op' || h === 'op.') map.user = i;
+    else if (h.indexOf('actualizado') !== -1) map.updated = i;
+  }
+  return map;
 }
 
 function jsonOut(obj) {
@@ -848,38 +884,44 @@ function doGet(e) {
     var ss = getOrCreateSpreadsheet();
     var sheet = ss.getSheets()[0];
     var values = sheet.getDataRange().getValues();
+    if (!values.length) {
+      return jsonOut({ ok: true, records: {} });
+    }
+
+    var col = detectColumnMap(values[0]);
     var records = {};
     var lastDateISO = '';
 
     for (var r = 1; r < values.length; r++) {
       var row = values[r];
-      var parsedISO = parseCellDateToISO(row[0]);
+      var parsedISO = parseCellDateToISO(row[col.date]);
       if (parsedISO) lastDateISO = parsedISO;
       var dateISO = parsedISO || lastDateISO;
-      var shift = String(row[1] || '').trim();
+      var shift = String(row[col.shift] || '').trim();
       if (!dateISO || SHIFTS.indexOf(shift) === -1) continue;
 
-      var rawSp02 = String(row[2] || '').replace('%', '').trim();
-      var obs = String(row[3] || '').trim();
-      var userCode = String(row[4] || '').trim();
-      var ts = row[5] ? String(row[5]) : '';
+      var sp02Parsed = parseSp02Cell(row[col.sp02]);
+      var obs = (row[col.obs] !== undefined && row[col.obs] !== null) ? String(row[col.obs]).trim() : '';
+      var operatorName = (row[col.user] !== undefined && row[col.user] !== null) ? String(row[col.user]).trim() : '';
+      var ts = (row[col.updated] !== undefined && row[col.updated] !== null) ? String(row[col.updated]).trim() : '';
 
-      if (rawSp02 === '' && obs === '') continue;
+      if (sp02Parsed === '' && obs === '' && operatorName === '') continue;
       if (!records[dateISO]) records[dateISO] = {};
       records[dateISO][shift] = {
-        sp02: Number(rawSp02) || rawSp02,
+        sp02: sp02Parsed,
         observation: obs,
-        userCode: userCode,
+        userCode: operatorName,
         timestamp: ts
       };
     }
-    return jsonOut({ ok: true, records: records });
+    return jsonOut({ ok: true, version: 'v3', records: records });
   } catch (err) {
     return jsonOut({ ok: false, error: err.message });
   }
 }
 
 // ESCRITURA / ACTUALIZACIÓN (sin borrar filas anteriores)
+// Guarda SP02 como número entero sin %, Observación y Operador (alias) como texto plano
 function doPost(e) {
   try {
     var data = JSON.parse(e.postData.contents);
@@ -891,36 +933,57 @@ function doPost(e) {
       sheet.appendRow(['Fecha', 'Turno', 'SP02', 'Observación', 'Operador', 'Actualizado']);
     }
 
+    var values = sheet.getDataRange().getValues();
+    var col = detectColumnMap(values[0]);
+
     var dateISO = String(data.dateISO || '').trim();
     var dateDMY = formatISOToDMY(dateISO);
     var shift = String(data.shift || '').trim();
-    var sp02Text = data.sp02 + '%';
-    var obs = String(data.observation || '').trim();
-    var userCode = String(data.userCode || '').trim();
+    var sp02Num = parseSp02Cell(data.sp02);
+    var obs = String(data.observation || data.obs || data.observacion || '').trim();
+    var operatorName = String(data.operatorName || data.operador || data.userCode || data.user || '').trim();
     var updatedAt = data.timestamp || new Date().toISOString();
 
-    var values = sheet.getDataRange().getValues();
     var lastDateISO = '';
     var targetRow = -1;
 
     for (var r = 1; r < values.length; r++) {
-      var parsedISO = parseCellDateToISO(values[r][0]);
+      var parsedISO = parseCellDateToISO(values[r][col.date]);
       if (parsedISO) lastDateISO = parsedISO;
       var rowISO = parsedISO || lastDateISO;
-      var rowShift = String(values[r][1] || '').trim();
+      var rowShift = String(values[r][col.shift] || '').trim();
       if (rowISO === dateISO && rowShift === shift) {
         targetRow = r + 1;
         break;
       }
     }
 
-    if (targetRow > 0) {
-      sheet.getRange(targetRow, 1, 1, 6).setValues([[dateDMY, shift, sp02Text, obs, userCode, updatedAt]]);
+    if (targetRow === -1) {
+      var newRow = ['', '', '', '', '', ''];
+      newRow[col.date] = dateDMY;
+      newRow[col.shift] = shift;
+      newRow[col.sp02] = sp02Num;
+      newRow[col.obs] = obs;
+      newRow[col.user] = operatorName;
+      newRow[col.updated] = updatedAt;
+      sheet.appendRow(newRow);
+      targetRow = sheet.getLastRow();
     } else {
-      sheet.appendRow([dateDMY, shift, sp02Text, obs, userCode, updatedAt]);
+      sheet.getRange(targetRow, col.date + 1).setNumberFormat('@').setValue(dateDMY);
+      sheet.getRange(targetRow, col.shift + 1).setNumberFormat('@').setValue(shift);
+      sheet.getRange(targetRow, col.sp02 + 1).setNumberFormat('0').setValue(sp02Num);
+      sheet.getRange(targetRow, col.obs + 1).setNumberFormat('@').setValue(obs);
+      sheet.getRange(targetRow, col.user + 1).setNumberFormat('@').setValue(operatorName);
+      sheet.getRange(targetRow, col.updated + 1).setNumberFormat('@').setValue(updatedAt);
     }
 
-    return jsonOut({ ok: true, row: targetRow > 0 ? targetRow : sheet.getLastRow() });
+    // Asegurar formato limpio también en filas recién agregadas
+    sheet.getRange(targetRow, col.date + 1).setNumberFormat('@').setValue(dateDMY);
+    sheet.getRange(targetRow, col.sp02 + 1).setNumberFormat('0').setValue(sp02Num);
+    sheet.getRange(targetRow, col.obs + 1).setNumberFormat('@').setValue(obs);
+    sheet.getRange(targetRow, col.user + 1).setNumberFormat('@').setValue(operatorName);
+
+    return jsonOut({ ok: true, version: 'v3', row: targetRow, sp02: sp02Num, operator: operatorName });
   } catch (err) {
     return jsonOut({ ok: false, error: err.message });
   }
@@ -929,44 +992,46 @@ function doPost(e) {
       // =========================================================================
       // 3. ESTADO EN MEMORIA Y REFERENCIAS DOM
       // =========================================================================
-      let selectedShift = getShiftByCurrentHour();
-      let selectedPosition = '';
-      let selectedSupport = '';
+      let selectedShift = '';
+      let selectedPos = '';
+      let selectedSup = '';
+      let activeAdminCode = '';
       let pendingRecord = null;
-      let sessionAdminCode = '';
-      let editTarget = null;
+      let editingContext = null;
       let confirmCallback = null;
       let deferredInstallPrompt = null;
       let toastTimer = null;
 
       const el = {
-        // Header
         syncDot: document.getElementById('sync-dot'),
         syncStatusText: document.getElementById('sync-status-text'),
         btnInstallPwa: document.getElementById('btn-install-pwa'),
         btnPwaHelp: document.getElementById('btn-pwa-help'),
         btnOpenHistory: document.getElementById('btn-open-history'),
 
-        // Form principal
         form: document.getElementById('sp02-form'),
         inputDate: document.getElementById('input-date'),
         dateDisplayBadge: document.getElementById('date-display-badge'),
         btnToday: document.getElementById('btn-today'),
         shiftBtns: document.querySelectorAll('.shift-btn'),
         shiftAutoHint: document.getElementById('shift-auto-hint'),
+
         inputSp02: document.getElementById('input-sp02'),
         btnSp02Minus: document.getElementById('btn-sp02-minus'),
         btnSp02Plus: document.getElementById('btn-sp02-plus'),
+
         posChips: document.getElementById('pos-chips'),
         supChips: document.getElementById('sup-chips'),
         inputObs: document.getElementById('input-obs'),
         btnClearObs: document.getElementById('btn-clear-obs'),
+
         inputUserCode: document.getElementById('input-user-code'),
         cachedCodeBadge: document.getElementById('cached-code-badge'),
         btnEditUserCode: document.getElementById('btn-edit-user-code'),
+        operatorAliasHint: document.getElementById('operator-alias-hint'),
         formErrorMsg: document.getElementById('form-error-msg'),
 
-        // Modal Preview
+        // Preview modal
         previewModal: document.getElementById('preview-modal'),
         prevDate: document.getElementById('prev-date'),
         prevShift: document.getElementById('prev-shift'),
@@ -976,7 +1041,7 @@ function doPost(e) {
         btnCancelPreview: document.getElementById('btn-cancel-preview'),
         btnConfirmPreview: document.getElementById('btn-confirm-preview'),
 
-        // Modal Confirmación Sí / No
+        // Confirm Sí/No modal
         confirmModal: document.getElementById('confirm-modal'),
         confirmTitle: document.getElementById('confirm-title'),
         confirmMessage: document.getElementById('confirm-message'),
@@ -984,20 +1049,22 @@ function doPost(e) {
         btnConfirmNo: document.getElementById('btn-confirm-no'),
         btnConfirmYes: document.getElementById('btn-confirm-yes'),
 
-        // Modal Auth Admin
+        // Auth modal
         authModal: document.getElementById('auth-modal'),
         authForm: document.getElementById('auth-form'),
         inputAdminCode: document.getElementById('input-admin-code'),
         authErrorMsg: document.getElementById('auth-error-msg'),
         btnCancelAuth: document.getElementById('btn-cancel-auth'),
 
-        // Modal Panel Admin
+        // Admin modal
         adminModal: document.getElementById('admin-modal'),
         btnCloseAdmin: document.getElementById('btn-close-admin'),
         adminTabBtns: document.querySelectorAll('.admin-tab-btn'),
         tabHistory: document.getElementById('tab-history'),
         tabAccess: document.getElementById('tab-access'),
         tabDrive: document.getElementById('tab-drive'),
+
+        // History tab
         historyDriveDot: document.getElementById('history-drive-dot'),
         historyDriveStatus: document.getElementById('history-drive-status'),
         btnRefreshDrive: document.getElementById('btn-refresh-drive'),
@@ -1005,20 +1072,20 @@ function doPost(e) {
         historyScrollContainer: document.getElementById('history-scroll-container'),
         historyTbody: document.getElementById('history-tbody'),
 
-        // Accesos
+        // Access tab
         addCodeForm: document.getElementById('add-code-form'),
         newAllowedCode: document.getElementById('new-allowed-code'),
         newAllowedLabel: document.getElementById('new-allowed-label'),
         accessErrorMsg: document.getElementById('access-error-msg'),
         allowedCodesList: document.getElementById('allowed-codes-list'),
 
-        // Drive / Backup
+        // Drive tab
         driveConfigBadge: document.getElementById('drive-config-badge'),
         btnTestDriveUrl: document.getElementById('btn-test-drive-url'),
         btnCopyGas: document.getElementById('btn-copy-gas'),
         gasCodePreview: document.getElementById('gas-code-preview'),
 
-        // Modal Editar registro
+        // Edit modal
         editModal: document.getElementById('edit-modal'),
         editSlotLabel: document.getElementById('edit-slot-label'),
         editSp02: document.getElementById('edit-sp02'),
@@ -1030,7 +1097,7 @@ function doPost(e) {
         btnCancelEdit: document.getElementById('btn-cancel-edit'),
         btnSaveEdit: document.getElementById('btn-save-edit'),
 
-        // Modal Ayuda PWA
+        // PWA Help modal
         pwaHelpModal: document.getElementById('pwa-help-modal'),
         btnClosePwaHelp: document.getElementById('btn-close-pwa-help'),
         btnPwaHelpOk: document.getElementById('btn-pwa-help-ok'),
@@ -1042,9 +1109,9 @@ function doPost(e) {
       };
 
       // =========================================================================
-      // 4. UTILIDADES DE FECHA, TURNO Y ALMACENAMIENTO LOCAL
+      // 4. UTILIDADES DE FECHA, NORMALIZACIÓN SP02, ALIAS Y ALMACENAMIENTO
       // =========================================================================
-      function getLocalTodayISO() {
+      function getTodayISO() {
         const now = new Date();
         const y = now.getFullYear();
         const m = String(now.getMonth() + 1).padStart(2, '0');
@@ -1059,28 +1126,67 @@ function doPost(e) {
         return `${parts[2]}/${parts[1]}/${parts[0]}`;
       }
 
-      function getShiftByCurrentHour() {
+      function getCurrentShiftByHour() {
         const hour = new Date().getHours();
         if (hour >= 6 && hour < 14) return 'Mañana';
         if (hour >= 14 && hour < 22) return 'Tarde';
         return 'Noche';
       }
 
+      // Resuelve SP02 a número entero limpio (ej: 0.95 -> 95, "95%" -> 95, 95 -> 95)
+      function normalizeSp02Value(val) {
+        if (val === '' || val === null || val === undefined) return '';
+        if (typeof val === 'number' && !isNaN(val)) {
+          return (val > 0 && val <= 1) ? Math.round(val * 100) : Math.round(val);
+        }
+        const cleaned = String(val).replace('%', '').replace(',', '.').trim();
+        if (cleaned === '') return '';
+        const num = Number(cleaned);
+        if (isNaN(num)) return cleaned;
+        return (num > 0 && num <= 1) ? Math.round(num * 100) : Math.round(num);
+      }
+
+      function normalizeRecordEntry(entry) {
+        if (!entry || typeof entry !== 'object') return null;
+        const sp02 = normalizeSp02Value(entry.sp02);
+        const observation = String(entry.observation ?? entry.obs ?? entry.observacion ?? '').trim();
+        const operator = String(entry.operatorName ?? entry.operator ?? entry.operador ?? entry.userCode ?? entry.user ?? '').trim();
+        const timestamp = String(entry.timestamp ?? '').trim();
+        if (sp02 === '' && observation === '' && operator === '') return null;
+        return {
+          sp02,
+          observation,
+          userCode: operator,
+          timestamp
+        };
+      }
+
       function loadRecords() {
         try {
           const raw = localStorage.getItem(STORAGE_RECORDS_KEY);
-          return raw ? JSON.parse(raw) : {};
-        } catch (e) {
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return {};
+          const cleaned = {};
+          Object.keys(parsed).forEach((dateISO) => {
+            const dayObj = parsed[dateISO];
+            if (!dayObj || typeof dayObj !== 'object') return;
+            SHIFTS.forEach((sh) => {
+              const norm = normalizeRecordEntry(dayObj[sh]);
+              if (norm) {
+                if (!cleaned[dateISO]) cleaned[dateISO] = {};
+                cleaned[dateISO][sh] = norm;
+              }
+            });
+          });
+          return cleaned;
+        } catch (_) {
           return {};
         }
       }
 
       function saveRecords(records) {
-        try {
-          localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(records));
-        } catch (e) {
-          showToast('Error de almacenamiento', 'No se pudo guardar en la memoria del navegador.');
-        }
+        localStorage.setItem(STORAGE_RECORDS_KEY, JSON.stringify(records));
       }
 
       function loadAllowedCodes() {
@@ -1089,26 +1195,49 @@ function doPost(e) {
           if (!raw) return [];
           const parsed = JSON.parse(raw);
           return Array.isArray(parsed) ? parsed : [];
-        } catch (e) {
+        } catch (_) {
           return [];
         }
       }
 
       function saveAllowedCodes(list) {
-        try {
-          localStorage.setItem(STORAGE_ALLOWED_CODES_KEY, JSON.stringify(list));
-        } catch (e) {
-          // Ignorar error de cuota
-        }
+        localStorage.setItem(STORAGE_ALLOWED_CODES_KEY, JSON.stringify(list));
       }
 
-      function isUserCodeAuthorized(code) {
+      function isCodeAuthorized(code) {
+        if (!code || !/^\d{3,}$/.test(code)) return false;
         if (verifyAdminCode(code)) return true;
         const allowed = loadAllowedCodes();
-        // Si el administrador todavía no cargó ninguna restricción en la lista blanca,
-        // permitimos cualquier código válido de 3+ dígitos; en cuanto agregue al menos uno, se restringe.
         if (allowed.length === 0) return true;
         return allowed.some((item) => item.code === code);
+      }
+
+      // Devuelve el Alias si el código lo tiene configurado; si no, devuelve el código
+      function resolveOperatorName(codeOrName) {
+        const clean = String(codeOrName || '').trim();
+        if (!clean) return '';
+        const allowed = loadAllowedCodes();
+        const match = allowed.find((item) => item.code === clean);
+        if (match && match.label && match.label.trim()) {
+          return match.label.trim();
+        }
+        return clean;
+      }
+
+      function updateOperatorAliasHint() {
+        const code = el.inputUserCode.value.trim();
+        if (!code) {
+          el.operatorAliasHint.classList.add('hidden');
+          return;
+        }
+        const allowed = loadAllowedCodes();
+        const match = allowed.find((item) => item.code === code);
+        if (match && match.label && match.label.trim()) {
+          el.operatorAliasHint.textContent = `Se guardará en planilla como: ${match.label.trim()}`;
+          el.operatorAliasHint.classList.remove('hidden');
+        } else {
+          el.operatorAliasHint.classList.add('hidden');
+        }
       }
 
       function escapeHtml(str) {
@@ -1120,46 +1249,19 @@ function doPost(e) {
           .replace(/'/g, '&#39;');
       }
 
-      // =========================================================================
-      // 5. TOAST Y MODAL DE CONFIRMACIÓN SÍ / NO
-      // =========================================================================
-      function showToast(title, body) {
-        el.toastTitle.textContent = title || '';
-        el.toastBody.textContent = body || '';
+      function showToast(title, body = '') {
+        el.toastTitle.textContent = title;
+        el.toastBody.textContent = body;
+        el.toastBody.classList.toggle('hidden', !body);
         el.toast.classList.remove('hidden');
         if (toastTimer) clearTimeout(toastTimer);
         toastTimer = setTimeout(() => {
           el.toast.classList.add('hidden');
-        }, 3800);
-      }
-
-      function openConfirmModal({ title, message, extraHtml, yesText, noText, onConfirm }) {
-        el.confirmTitle.textContent = title || '¿Confirmar?';
-        el.confirmMessage.textContent = message || '';
-        el.btnConfirmYes.textContent = yesText || 'Sí, continuar';
-        el.btnConfirmNo.textContent = noText || 'No, cancelar';
-
-        if (extraHtml) {
-          el.confirmExtraBox.innerHTML = extraHtml;
-          el.confirmExtraBox.classList.remove('hidden');
-        } else {
-          el.confirmExtraBox.innerHTML = '';
-          el.confirmExtraBox.classList.add('hidden');
-        }
-
-        confirmCallback = onConfirm;
-        el.confirmModal.classList.remove('hidden');
-        el.confirmModal.classList.add('flex');
-      }
-
-      function closeConfirmModal() {
-        el.confirmModal.classList.add('hidden');
-        el.confirmModal.classList.remove('flex');
-        confirmCallback = null;
+        }, 4200);
       }
 
       // =========================================================================
-      // 6. SINCRONIZACIÓN CON GOOGLE DRIVE (ESCRITURA Y LECTURA)
+      // 5. SINCRONIZACIÓN CON GOOGLE DRIVE (ESCRITURA Y LECTURA REAL)
       // =========================================================================
       function updateSyncStatusIndicator(state, text) {
         el.syncStatusText.textContent = text;
@@ -1179,27 +1281,28 @@ function doPost(e) {
         }
         updateSyncStatusIndicator('pending', 'Sincronizando con Drive...');
         try {
-          // Content-Type text/plain evita preflight CORS y permite leer el JSON de Apps Script
           const res = await fetch(endpoint, {
             method: 'POST',
             redirect: 'follow',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
             body: JSON.stringify(payload)
           });
-
           const rawText = await res.text();
           let json = null;
           try {
             json = JSON.parse(rawText);
-          } catch (parseErr) {
+          } catch (_) {
             throw new Error('Permisos de Apps Script (devolvió HTML en vez de JSON)');
           }
-
           if (!json || !json.ok) {
-            throw new Error((json && json.error) || 'Error desconocido al escribir en Drive');
+            throw new Error((json && json.error) || 'Error al escribir en Drive');
           }
-
-          updateSyncStatusIndicator('synced', 'Sincronizado con Drive');
+          if (json.version !== 'v3') {
+            updateSyncStatusIndicator('pending', 'Drive desactualizado (publicar nueva versión)');
+            showToast('Apps Script desactualizado', 'Copiá el script de Drive / Backup y publicá una Nueva versión en script.google.com.');
+          } else {
+            updateSyncStatusIndicator('synced', 'Sincronizado con Drive');
+          }
         } catch (err) {
           updateSyncStatusIndicator('error', 'Error al guardar en Drive (copia local)');
           showToast('Guardado solo en este dispositivo', err.message || 'Revisá los permisos del Apps Script');
@@ -1216,163 +1319,163 @@ function doPost(e) {
         );
       }
 
-      async function fetchHistoryFromDrive(adminCode) {
+      async function fetchFromDriveAndMerge(adminCode) {
         const endpoint = getSyncEndpoint();
         if (!endpoint.startsWith('https://')) {
-          setHistoryDriveBanner('idle', 'Drive no configurado (mostrando historial local)');
+          setHistoryDriveBanner('idle', 'Drive no configurado (mostrando copia local)');
+          renderHistoryTable(true);
           return;
         }
-        if (!adminCode) return;
 
-        setHistoryDriveBanner('loading', 'Leyendo historial desde Google Drive...');
         el.btnRefreshDrive.disabled = true;
+        setHistoryDriveBanner('loading', 'Leyendo registroSPO2 desde Drive...');
 
         try {
-          const sep = endpoint.includes('?') ? '&' : '?';
-          const url = `${endpoint}${sep}code=${encodeURIComponent(adminCode)}&t=${Date.now()}`;
+          const url = `${endpoint}?action=history&code=${encodeURIComponent(adminCode)}&t=${Date.now()}`;
           const res = await fetch(url, { method: 'GET', redirect: 'follow' });
-          if (!res.ok) throw new Error('Error HTTP ' + res.status);
-
           const rawText = await res.text();
           let json = null;
           try {
             json = JSON.parse(rawText);
-          } catch (parseErr) {
-            throw new Error('Acceso restringido en Apps Script (requiere "Cualquier usuario")');
+          } catch (_) {
+            throw new Error('El Apps Script devolvió HTML. Verificá "Cualquier usuario" y nueva versión.');
           }
 
-          if (!json || !json.ok || typeof json.records !== 'object') {
+          if (!json || !json.ok || !json.records) {
             throw new Error((json && json.error) || 'Respuesta inválida de Drive');
           }
 
+          // Drive es fuente de verdad para cualquier celda presente en la planilla
           const localRecords = loadRecords();
-          const driveRecords = json.records;
+          const remoteRecords = json.records;
           const merged = { ...localRecords };
 
-          Object.keys(driveRecords).forEach((dateISO) => {
+          Object.keys(remoteRecords).forEach((dateISO) => {
             if (!merged[dateISO]) merged[dateISO] = {};
-            const dayObj = driveRecords[dateISO] || {};
-            SHIFTS.forEach((shift) => {
-              const driveEntry = dayObj[shift];
-              if (!driveEntry) return;
-              const localEntry = merged[dateISO][shift];
-              if (!localEntry) {
-                merged[dateISO][shift] = driveEntry;
-              } else {
-                const dTime = driveEntry.timestamp ? Date.parse(driveEntry.timestamp) : 0;
-                const lTime = localEntry.timestamp ? Date.parse(localEntry.timestamp) : 0;
-                if (!lTime || dTime >= lTime) {
-                  merged[dateISO][shift] = driveEntry;
+            const dayRemote = remoteRecords[dateISO];
+            SHIFTS.forEach((sh) => {
+              if (dayRemote && dayRemote[sh]) {
+                const norm = normalizeRecordEntry(dayRemote[sh]);
+                if (norm) {
+                  merged[dateISO][sh] = norm;
                 }
               }
             });
           });
 
           saveRecords(merged);
-          renderHistoryTable();
-          scrollHistoryToBottom();
-          setHistoryDriveBanner('ok', 'Historial actualizado desde Google Drive');
+          const countDays = Object.keys(remoteRecords).length;
+          if (json.version !== 'v3') {
+            setHistoryDriveBanner('error', 'Apps Script desactualizado: copiá el nuevo código y publicá Nueva versión');
+          } else {
+            setHistoryDriveBanner('ok', `Sincronizado con Drive (${countDays} día${countDays === 1 ? '' : 's'} en planilla)`);
+          }
+          updateSyncStatusIndicator('synced', 'Drive conectado');
+          renderHistoryTable(true);
         } catch (err) {
-          const reason = err && err.message && err.message !== 'Failed to fetch'
-            ? err.message
-            : 'Bloqueo de permisos/CORS en Google Apps Script';
-          setHistoryDriveBanner('error', `Drive: ${reason}`);
+          setHistoryDriveBanner('error', `Error Drive: ${err.message || 'No se pudo leer'}`);
+          renderHistoryTable(true);
         } finally {
           el.btnRefreshDrive.disabled = false;
         }
       }
 
       // =========================================================================
-      // 7. INTERFAZ DEL FORMULARIO PRINCIPAL
+      // 6. UI DEL FORMULARIO PRINCIPAL
       // =========================================================================
-      function updateDateBadge() {
-        el.dateDisplayBadge.textContent = formatISOToDMY(el.inputDate.value);
+      function setDateValue(iso) {
+        el.inputDate.value = iso;
+        el.dateDisplayBadge.textContent = formatISOToDMY(iso);
       }
 
-      function renderShiftButtons() {
+      function selectShift(shift, isAuto = false) {
+        selectedShift = shift;
         el.shiftBtns.forEach((btn) => {
-          const isSelected = btn.dataset.shift === selectedShift;
+          const active = btn.dataset.shift === shift;
           btn.className = 'shift-btn py-3 px-2 rounded-xl border text-center transition-all active:scale-95 ' + (
-            isSelected
-              ? 'bg-emerald-500/20 border-emerald-400 text-emerald-300 shadow-inner'
+            active
+              ? 'bg-emerald-500/15 border-emerald-500 text-emerald-300 shadow-sm shadow-emerald-500/10'
               : 'bg-neutral-950 border-neutral-800 text-neutral-400 hover:border-neutral-600 hover:text-neutral-200'
           );
         });
+        el.shiftAutoHint.textContent = isAuto ? 'Preseleccionado según hora' : 'Seleccionado manualmente';
+      }
+
+      function adjustSp02(inputEl, delta) {
+        let current = parseInt(inputEl.value, 10);
+        if (isNaN(current)) current = 96;
+        const next = Math.min(100, Math.max(50, current + delta));
+        inputEl.value = next;
+      }
+
+      function buildObservationString() {
+        if (selectedPos && selectedSup) return `${selectedPos} ${selectedSup}`;
+        if (selectedPos) return selectedPos;
+        if (selectedSup) return selectedSup;
+        return '';
       }
 
       function renderObservationChips() {
         el.posChips.innerHTML = '';
-        POSITION_OPTIONS.forEach((label) => {
+        POSITION_OPTIONS.forEach((pos) => {
+          const active = selectedPos === pos;
           const btn = document.createElement('button');
           btn.type = 'button';
-          const active = selectedPosition === label;
-          btn.textContent = label;
-          btn.className = 'px-3 py-2 rounded-xl text-xs font-bold border transition-all active:scale-95 ' + (
+          btn.textContent = pos;
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all active:scale-95 ' + (
             active
-              ? 'bg-emerald-500 text-neutral-950 border-emerald-400'
-              : 'bg-neutral-950 text-neutral-300 border-neutral-800 hover:border-neutral-600'
+              ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
+              : 'bg-neutral-950 border-neutral-800 text-neutral-300 hover:border-neutral-600'
           );
           btn.addEventListener('click', () => {
-            selectedPosition = (selectedPosition === label) ? '' : label;
-            composeObservationText();
+            selectedPos = active ? '' : pos;
+            el.inputObs.value = buildObservationString();
             renderObservationChips();
           });
           el.posChips.appendChild(btn);
         });
 
         el.supChips.innerHTML = '';
-        SUPPORT_OPTIONS.forEach((label) => {
+        SUPPORT_OPTIONS.forEach((sup) => {
+          const active = selectedSup === sup;
           const btn = document.createElement('button');
           btn.type = 'button';
-          const active = selectedSupport === label;
-          btn.textContent = label;
-          btn.className = 'px-3 py-2 rounded-xl text-xs font-bold border transition-all active:scale-95 ' + (
+          btn.textContent = sup;
+          btn.className = 'px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all active:scale-95 ' + (
             active
-              ? 'bg-sky-400 text-neutral-950 border-sky-300'
-              : 'bg-neutral-950 text-neutral-300 border-neutral-800 hover:border-neutral-600'
+              ? 'bg-sky-500/20 border-sky-500 text-sky-300'
+              : 'bg-neutral-950 border-neutral-800 text-neutral-300 hover:border-neutral-600'
           );
           btn.addEventListener('click', () => {
-            selectedSupport = (selectedSupport === label) ? '' : label;
-            composeObservationText();
+            selectedSup = active ? '' : sup;
+            el.inputObs.value = buildObservationString();
             renderObservationChips();
           });
           el.supChips.appendChild(btn);
         });
       }
 
-      function composeObservationText() {
-        const parts = [];
-        if (selectedPosition) parts.push(selectedPosition);
-        if (selectedSupport) parts.push(selectedSupport);
-        el.inputObs.value = parts.join(' ');
-      }
-
-      function clampSp02(val) {
-        const num = parseInt(val, 10);
-        if (isNaN(num)) return 96;
-        return Math.min(100, Math.max(50, num));
-      }
-
-      function loadCachedUserCodeUI() {
+      function initCachedUserCode() {
         const cached = localStorage.getItem(STORAGE_USER_CODE_KEY) || '';
-        if (cached) {
+        if (cached && /^\d{3,}$/.test(cached)) {
           el.inputUserCode.value = cached;
           el.inputUserCode.readOnly = true;
-          el.inputUserCode.classList.add('opacity-80');
+          el.inputUserCode.classList.add('opacity-75');
           el.cachedCodeBadge.classList.remove('hidden');
           el.btnEditUserCode.classList.remove('hidden');
         } else {
           el.inputUserCode.readOnly = false;
-          el.inputUserCode.classList.remove('opacity-80');
+          el.inputUserCode.classList.remove('opacity-75');
           el.cachedCodeBadge.classList.add('hidden');
           el.btnEditUserCode.classList.add('hidden');
         }
+        updateOperatorAliasHint();
       }
 
       function showFormError(msg) {
         if (!msg) {
-          el.formErrorMsg.textContent = '';
           el.formErrorMsg.classList.add('hidden');
+          el.formErrorMsg.textContent = '';
           return;
         }
         el.formErrorMsg.textContent = msg;
@@ -1380,57 +1483,38 @@ function doPost(e) {
       }
 
       // =========================================================================
-      // 8. FLUJO DE GUARDADO (PREVIEW -> SOBREESCRITURA SÍ/NO -> COMMIT)
+      // 7. MODALES: PREVIEW Y CONFIRMACIÓN SÍ / NO
       // =========================================================================
-      function handleFormSubmit(e) {
-        e.preventDefault();
-        showFormError('');
-
-        const dateISO = el.inputDate.value;
-        if (!dateISO) {
-          showFormError('Seleccioná una fecha válida.');
-          return;
+      function openConfirmModal({ title, message, extraHtml = '', yesText = 'Sí, continuar', noText = 'No, cancelar', onYes }) {
+        el.confirmTitle.textContent = title;
+        el.confirmMessage.textContent = message;
+        el.btnConfirmYes.textContent = yesText;
+        el.btnConfirmNo.textContent = noText;
+        if (extraHtml) {
+          el.confirmExtraBox.innerHTML = extraHtml;
+          el.confirmExtraBox.classList.remove('hidden');
+        } else {
+          el.confirmExtraBox.innerHTML = '';
+          el.confirmExtraBox.classList.add('hidden');
         }
+        confirmCallback = onYes;
+        el.confirmModal.classList.remove('hidden');
+        el.confirmModal.classList.add('flex');
+      }
 
-        const sp02Raw = el.inputSp02.value.trim();
-        const sp02Num = parseInt(sp02Raw, 10);
-        if (!sp02Raw || isNaN(sp02Num) || sp02Num < 50 || sp02Num > 100) {
-          showFormError('Ingresá un valor de SP02 válido entre 50 y 100.');
-          el.inputSp02.focus();
-          return;
-        }
+      function closeConfirmModal() {
+        confirmCallback = null;
+        el.confirmModal.classList.add('hidden');
+        el.confirmModal.classList.remove('flex');
+      }
 
-        const userCode = el.inputUserCode.value.replace(/\D/g, '');
-        if (userCode.length < 3) {
-          showFormError('El código de operador debe tener al menos 3 dígitos numéricos.');
-          el.inputUserCode.readOnly = false;
-          el.inputUserCode.focus();
-          return;
-        }
-
-        if (!isUserCodeAuthorized(userCode)) {
-          showFormError('Código no autorizado. Solicitá al administrador que habilite tu código.');
-          return;
-        }
-
-        const observation = el.inputObs.value.trim();
-
-        pendingRecord = {
-          dateISO,
-          shift: selectedShift,
-          sp02: sp02Num,
-          observation,
-          userCode,
-          timestamp: new Date().toISOString()
-        };
-
-        // Mostrar modal Preview
-        el.prevDate.textContent = formatISOToDMY(dateISO);
-        el.prevShift.textContent = selectedShift;
-        el.prevSp02.textContent = `${sp02Num}%`;
-        el.prevObs.textContent = observation || 'Sin observación';
-        el.prevUser.textContent = userCode;
-
+      function openPreviewModal(record) {
+        pendingRecord = record;
+        el.prevDate.textContent = formatISOToDMY(record.dateISO);
+        el.prevShift.textContent = record.shift;
+        el.prevSp02.textContent = `${record.sp02}%`;
+        el.prevObs.textContent = record.observation || 'Sin observación';
+        el.prevUser.textContent = record.operatorName;
         el.previewModal.classList.remove('hidden');
         el.previewModal.classList.add('flex');
       }
@@ -1440,72 +1524,79 @@ function doPost(e) {
         el.previewModal.classList.remove('flex');
       }
 
-      function handleConfirmPreview() {
-        if (!pendingRecord) return;
-        closePreviewModal();
-
+      function commitRecord(record, isOverwrite = false) {
         const records = loadRecords();
-        const exists = !!(records[pendingRecord.dateISO] && records[pendingRecord.dateISO][pendingRecord.shift]);
+        if (!records[record.dateISO]) records[record.dateISO] = {};
+        const timestamp = new Date().toISOString();
 
-        if (exists) {
-          // Consulta Sí/No sin revelar los datos previos
-          openConfirmModal({
-            title: 'Registro existente',
-            message: `Ya existe un dato cargado para el ${formatISOToDMY(pendingRecord.dateISO)} en el turno ${pendingRecord.shift}. ¿Deseás sobreescribirlo?`,
-            yesText: 'Sí, sobreescribir',
-            noText: 'No, cancelar',
-            onConfirm: () => commitRecord(pendingRecord)
-          });
-        } else {
-          commitRecord(pendingRecord);
-        }
-      }
-
-      function commitRecord(rec) {
-        const records = loadRecords();
-        if (!records[rec.dateISO]) records[rec.dateISO] = {};
-        records[rec.dateISO][rec.shift] = {
-          sp02: rec.sp02,
-          observation: rec.observation,
-          userCode: rec.userCode,
-          timestamp: rec.timestamp
+        records[record.dateISO][record.shift] = {
+          sp02: record.sp02,
+          observation: record.observation,
+          userCode: record.operatorName,
+          timestamp
         };
         saveRecords(records);
 
-        // Guardar código del operador en caché del dispositivo
-        localStorage.setItem(STORAGE_USER_CODE_KEY, rec.userCode);
-        loadCachedUserCodeUI();
+        // Guardar el código numérico del usuario en caché del dispositivo
+        if (/^\d{3,}$/.test(record.rawUserCode || '')) {
+          localStorage.setItem(STORAGE_USER_CODE_KEY, record.rawUserCode);
+          initCachedUserCode();
+        }
 
-        // Reset suave de la carga para siguiente registro
-        el.inputSp02.value = '96';
-        selectedPosition = '';
-        selectedSupport = '';
+        // Enviar a Drive en segundo plano (SP02 entero sin %, Observación texto plano, Operador = alias)
+        syncToDriveInBackground({
+          action: isOverwrite ? 'overwrite' : 'save',
+          dateISO: record.dateISO,
+          shift: record.shift,
+          sp02: record.sp02,
+          observation: record.observation,
+          obs: record.observation,
+          operatorName: record.operatorName,
+          operador: record.operatorName,
+          userCode: record.operatorName,
+          user: record.operatorName,
+          timestamp
+        });
+
+        // Reset limpio del formulario (manteniendo fecha, turno y código en caché)
+        el.inputSp02.value = 96;
+        selectedPos = '';
+        selectedSup = '';
         el.inputObs.value = '';
         renderObservationChips();
+        showFormError('');
 
         showToast(
-          'Registro guardado',
-          `${formatISOToDMY(rec.dateISO)} · ${rec.shift} · ${rec.sp02}%`
+          isOverwrite ? 'Registro sobreescrito' : 'Registro guardado',
+          `${formatISOToDMY(record.dateISO)} · ${record.shift} · ${record.sp02}% (${record.operatorName})`
         );
-
-        // Sincronizar con Google Drive
-        syncToDriveInBackground(rec);
-        pendingRecord = null;
       }
 
       // =========================================================================
-      // 9. PANEL ADMINISTRADOR: HISTORIAL, CORRECCIÓN, ACCESOS Y DRIVE
+      // 8. PANEL ADMINISTRADOR: HISTORIAL, ACCESOS Y DRIVE
       // =========================================================================
+      function openAuthModal() {
+        el.inputAdminCode.value = '';
+        el.authErrorMsg.classList.add('hidden');
+        el.authModal.classList.remove('hidden');
+        el.authModal.classList.add('flex');
+        setTimeout(() => el.inputAdminCode.focus(), 60);
+      }
+
+      function closeAuthModal() {
+        el.authModal.classList.add('hidden');
+        el.authModal.classList.remove('flex');
+      }
+
       function switchAdminTab(tabName) {
         el.adminTabBtns.forEach((btn) => {
           const active = btn.dataset.adminTab === tabName;
           btn.className = 'admin-tab-btn py-2 rounded-xl text-xs font-extrabold transition-all ' + (
             active
               ? 'bg-emerald-500 text-neutral-950'
-              : 'bg-neutral-900 text-neutral-400 hover:text-white border border-neutral-800'
+              : 'bg-neutral-900 text-neutral-400 hover:text-white'
           );
         });
-
         el.tabHistory.classList.toggle('hidden', tabName !== 'history');
         el.tabHistory.classList.toggle('flex', tabName === 'history');
         el.tabAccess.classList.toggle('hidden', tabName !== 'access');
@@ -1514,8 +1605,23 @@ function doPost(e) {
         if (tabName === 'history') {
           scrollHistoryToBottom();
         } else if (tabName === 'access') {
-          renderAllowedCodesList();
+          renderAllowedCodes();
         }
+      }
+
+      function openAdminModal(code) {
+        activeAdminCode = code;
+        el.adminModal.classList.remove('hidden');
+        el.adminModal.classList.add('flex');
+        switchAdminTab('history');
+        renderHistoryTable(true);
+        fetchFromDriveAndMerge(code);
+      }
+
+      function closeAdminModal() {
+        activeAdminCode = '';
+        el.adminModal.classList.add('hidden');
+        el.adminModal.classList.remove('flex');
       }
 
       function scrollHistoryToBottom() {
@@ -1524,19 +1630,19 @@ function doPost(e) {
         });
       }
 
-      function renderHistoryTable() {
+      function renderHistoryTable(scrollBottom = false) {
         const records = loadRecords();
-        const dates = Object.keys(records).sort(); // Orden cronológico ascendente -> mirar hacia arriba desde el final
+        const dates = Object.keys(records).sort();
         el.historyTbody.innerHTML = '';
 
         if (dates.length === 0) {
-          const tr = document.createElement('tr');
-          tr.innerHTML = `
-            <td colspan="6" class="px-4 py-10 text-center text-neutral-500 text-xs">
-              Todavía no hay registros cargados. Tocá <strong>Sincronizar Drive</strong> si ya tenés datos en tu planilla.
-            </td>
+          el.historyTbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="py-12 text-center text-neutral-500 text-sm">
+                Todavía no hay mediciones cargadas.
+              </td>
+            </tr>
           `;
-          el.historyTbody.appendChild(tr);
           return;
         }
 
@@ -1545,71 +1651,78 @@ function doPost(e) {
           const dmy = formatISOToDMY(dateISO);
 
           SHIFTS.forEach((shift, shiftIdx) => {
-            const entry = dayData[shift];
+            const rec = dayData[shift] || null;
             const tr = document.createElement('tr');
-            if (dayIdx > 0 && shiftIdx === 0) {
-              tr.className = 'sheets-day-divider';
+            if (shiftIdx === 0 && dayIdx > 0) {
+              tr.classList.add('sheets-day-divider');
             }
 
-            let rowHtml = '';
+            let html = '';
             if (shiftIdx === 0) {
-              rowHtml += `
-                <td rowspan="3" class="px-2.5 py-2 text-center font-bold text-white align-middle whitespace-nowrap bg-[#070707]">
-                  ${escapeHtml(dmy)}
-                </td>
-              `;
+              html += `<td rowspan="3" class="px-2.5 py-2 text-center font-extrabold text-white whitespace-nowrap bg-[#080808] align-middle">${escapeHtml(dmy)}</td>`;
             }
 
-            const sp02Cell = entry && entry.sp02 !== undefined && entry.sp02 !== ''
-              ? `<span class="font-extrabold text-emerald-400">${escapeHtml(entry.sp02)}%</span>`
-              : `<span class="text-neutral-700">—</span>`;
+            const sp02Num = rec ? normalizeSp02Value(rec.sp02) : '';
+            const sp02Cell = (sp02Num !== '')
+              ? `<span class="font-extrabold text-emerald-400">${escapeHtml(sp02Num)}%</span>`
+              : `<span class="text-neutral-600">—</span>`;
 
-            const obsCell = entry && entry.observation
-              ? `<span class="text-neutral-200">${escapeHtml(entry.observation)}</span>`
-              : `<span class="text-neutral-700">—</span>`;
+            const obsCell = (rec && rec.observation)
+              ? `<span class="text-neutral-200">${escapeHtml(rec.observation)}</span>`
+              : `<span class="text-neutral-600">—</span>`;
 
-            const userCell = entry && entry.userCode
-              ? `<span class="text-neutral-400 font-mono text-[11px]">${escapeHtml(entry.userCode)}</span>`
-              : `<span class="text-neutral-700">—</span>`;
+            const opCell = (rec && rec.userCode)
+              ? `<span class="font-semibold text-neutral-200">${escapeHtml(rec.userCode)}</span>`
+              : `<span class="text-neutral-600">—</span>`;
 
-            rowHtml += `
-              <td class="px-2.5 py-2 text-center text-neutral-300 whitespace-nowrap">${shift}</td>
+            const actionLabel = rec ? 'Corregir' : 'Cargar';
+            const actionClasses = rec
+              ? 'bg-neutral-900 hover:bg-neutral-800 border-neutral-700 text-amber-400'
+              : 'bg-neutral-950 hover:bg-neutral-800 border-neutral-800 text-neutral-400';
+
+            html += `
+              <td class="px-2.5 py-2 text-center font-medium text-neutral-200 whitespace-nowrap">${escapeHtml(shift)}</td>
               <td class="px-2.5 py-2 text-center whitespace-nowrap">${sp02Cell}</td>
-              <td class="px-2.5 py-2 text-left leading-snug">${obsCell}</td>
-              <td class="px-2 py-2 text-center whitespace-nowrap">${userCell}</td>
+              <td class="px-2.5 py-2 text-left text-xs leading-snug">${obsCell}</td>
+              <td class="px-2 py-2 text-center whitespace-nowrap text-xs">${opCell}</td>
               <td class="px-2 py-1.5 text-center whitespace-nowrap">
                 <button
                   type="button"
                   data-edit-date="${escapeHtml(dateISO)}"
                   data-edit-shift="${escapeHtml(shift)}"
-                  class="btn-edit-row px-2.5 py-1 rounded-lg bg-neutral-900 hover:bg-neutral-800 border border-neutral-700 text-[11px] font-bold text-amber-400 active:scale-95 transition-all"
+                  class="btn-edit-row px-2.5 py-1 rounded-lg border text-[11px] font-bold active:scale-95 transition-all ${actionClasses}"
                 >
-                  ${entry ? 'Corregir' : 'Cargar'}
+                  ${actionLabel}
                 </button>
               </td>
             `;
-            tr.innerHTML = rowHtml;
+            tr.innerHTML = html;
             el.historyTbody.appendChild(tr);
           });
         });
 
-        // Listeners de botones Corregir
+        // Listeners de edición por fila
         el.historyTbody.querySelectorAll('.btn-edit-row').forEach((btn) => {
           btn.addEventListener('click', () => {
             openEditModal(btn.dataset.editDate, btn.dataset.editShift);
           });
         });
+
+        if (scrollBottom) {
+          scrollHistoryToBottom();
+        }
       }
 
+      // Modal de corrección de registro
       function openEditModal(dateISO, shift) {
         const records = loadRecords();
         const existing = (records[dateISO] && records[dateISO][shift]) ? records[dateISO][shift] : null;
-        editTarget = { dateISO, shift, existing };
 
-        el.editSlotLabel.textContent = `${formatISOToDMY(dateISO)} · Turno ${shift}`;
-        el.editSp02.value = existing && existing.sp02 ? existing.sp02 : 96;
-        el.editObs.value = existing && existing.observation ? existing.observation : '';
-        el.editUser.value = (existing && existing.userCode) || localStorage.getItem(STORAGE_USER_CODE_KEY) || sessionAdminCode || '';
+        editingContext = { dateISO, shift, existing };
+        el.editSlotLabel.textContent = `${formatISOToDMY(dateISO)} · ${shift}`;
+        el.editSp02.value = (existing && existing.sp02 !== '') ? normalizeSp02Value(existing.sp02) : 96;
+        el.editObs.value = existing ? (existing.observation || '') : '';
+        el.editUser.value = existing ? (existing.userCode || '') : resolveOperatorName(localStorage.getItem(STORAGE_USER_CODE_KEY) || '');
         el.editErrorMsg.classList.add('hidden');
 
         el.editModal.classList.remove('hidden');
@@ -1617,125 +1730,19 @@ function doPost(e) {
       }
 
       function closeEditModal() {
+        editingContext = null;
         el.editModal.classList.add('hidden');
         el.editModal.classList.remove('flex');
-        editTarget = null;
       }
 
-      function handleSaveEditClick() {
-        if (!editTarget) return;
-        const sp02Num = parseInt(el.editSp02.value.trim(), 10);
-        if (isNaN(sp02Num) || sp02Num < 50 || sp02Num > 100) {
-          el.editErrorMsg.textContent = 'Ingresá un valor de SP02 entre 50 y 100.';
-          el.editErrorMsg.classList.remove('hidden');
-          return;
-        }
-        const obs = el.editObs.value.trim();
-        const userCode = el.editUser.value.replace(/\D/g, '');
-        if (userCode.length < 3) {
-          el.editErrorMsg.textContent = 'El código de operador debe tener mínimo 3 dígitos.';
-          el.editErrorMsg.classList.remove('hidden');
-          return;
-        }
-
-        const { dateISO, shift, existing } = editTarget;
-        const prevSp02 = existing ? `${existing.sp02}%` : 'Vacío';
-        const prevObs = existing && existing.observation ? existing.observation : 'Sin observación';
-
-        const extraHtml = `
-          <div class="flex justify-between gap-2">
-            <span class="text-neutral-500">Anterior:</span>
-            <span class="text-neutral-400 text-right">${escapeHtml(prevSp02)} · ${escapeHtml(prevObs)}</span>
-          </div>
-          <div class="flex justify-between gap-2">
-            <span class="text-emerald-400 font-bold">Nuevo:</span>
-            <span class="text-white font-bold text-right">${sp02Num}% · ${escapeHtml(obs || 'Sin observación')}</span>
-          </div>
-        `;
-
-        openConfirmModal({
-          title: 'Confirmar corrección',
-          message: `¿Guardar la modificación para el ${formatISOToDMY(dateISO)} (${shift})?`,
-          extraHtml,
-          yesText: 'Sí, guardar',
-          noText: 'No, volver',
-          onConfirm: () => {
-            const updated = {
-              dateISO,
-              shift,
-              sp02: sp02Num,
-              observation: obs,
-              userCode,
-              timestamp: new Date().toISOString()
-            };
-            const records = loadRecords();
-            if (!records[dateISO]) records[dateISO] = {};
-            records[dateISO][shift] = {
-              sp02: updated.sp02,
-              observation: updated.observation,
-              userCode: updated.userCode,
-              timestamp: updated.timestamp
-            };
-            saveRecords(records);
-            closeEditModal();
-            renderHistoryTable();
-            showToast('Registro actualizado', `${formatISOToDMY(dateISO)} · ${shift} · ${sp02Num}%`);
-            syncToDriveInBackground(updated);
-          }
-        });
-      }
-
-      // Exportar CSV listo para Google Sheets
-      function exportHistoryToCSV() {
-        const records = loadRecords();
-        const dates = Object.keys(records).sort();
-        if (dates.length === 0) {
-          showToast('Sin datos', 'No hay registros para exportar.');
-          return;
-        }
-
-        const rows = [['Fecha', 'Turno', 'SP02', 'Observación', 'Operador', 'Actualizado']];
-        dates.forEach((dateISO) => {
-          const day = records[dateISO] || {};
-          const dmy = formatISOToDMY(dateISO);
-          SHIFTS.forEach((shift) => {
-            const e = day[shift];
-            rows.push([
-              dmy,
-              shift,
-              e && e.sp02 !== undefined ? `${e.sp02}%` : '',
-              e && e.observation ? e.observation : '',
-              e && e.userCode ? e.userCode : '',
-              e && e.timestamp ? e.timestamp : ''
-            ]);
-          });
-        });
-
-        const csvContent = '\uFEFF' + rows.map((r) =>
-          r.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(',')
-        ).join('\n');
-
-        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `registroSPO2_${getLocalTodayISO()}.csv`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-        showToast('CSV exportado', 'Listo para abrir o importar en Google Sheets.');
-      }
-
-      // Gestión de lista blanca de accesos
-      function renderAllowedCodesList() {
+      function renderAllowedCodes() {
         const list = loadAllowedCodes();
         el.allowedCodesList.innerHTML = '';
 
         if (list.length === 0) {
           el.allowedCodesList.innerHTML = `
-            <p class="text-xs text-neutral-500 py-2">
-              No hay códigos cargados aún (actualmente puede cargar cualquier código de 3+ dígitos). Agregá al menos un código arriba para activar la restricción.
+            <p class="text-xs text-neutral-400 bg-black/60 border border-neutral-800 rounded-xl p-3">
+              No hay códigos cargados aún (cualquier código numérico de 3+ dígitos puede cargar). Agregá al menos un código con su alias para activar la lista blanca.
             </p>
           `;
           return;
@@ -1746,85 +1753,103 @@ function doPost(e) {
           row.className = 'flex items-center justify-between gap-2 bg-black border border-neutral-800 rounded-xl px-3.5 py-2.5';
           row.innerHTML = `
             <div class="min-w-0">
-              <span class="font-mono font-extrabold text-sm text-emerald-400">${escapeHtml(item.code)}</span>
-              ${item.label ? `<span class="text-xs text-neutral-400 ml-2">${escapeHtml(item.label)}</span>` : ''}
+              <div class="text-sm font-extrabold text-white tracking-wider">${escapeHtml(item.code)}</div>
+              <div class="text-xs text-emerald-400 font-semibold truncate">${escapeHtml(item.label || 'Sin alias (se guarda el código)')}</div>
             </div>
             <button
               type="button"
               data-remove-code="${escapeHtml(item.code)}"
-              class="px-2.5 py-1 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 text-xs font-bold active:scale-95 transition-all"
+              class="px-3 py-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/25 border border-red-500/30 text-red-400 text-xs font-bold active:scale-95 transition-all shrink-0"
             >
-              Quitar
+              Revocar
             </button>
           `;
-          el.allowedCodesList.appendChild(row);
-        });
-
-        el.allowedCodesList.querySelectorAll('[data-remove-code]').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            const codeToRemove = btn.dataset.removeCode;
+          row.querySelector('button').addEventListener('click', () => {
             openConfirmModal({
-              title: 'Revocar acceso',
-              message: `¿Quitar el código ${codeToRemove} de la lista de operadores autorizados?`,
-              yesText: 'Sí, quitar',
-              noText: 'No, cancelar',
-              onConfirm: () => {
-                const updated = loadAllowedCodes().filter((x) => x.code !== codeToRemove);
+              title: '¿Revocar acceso?',
+              message: `El código ${item.code}${item.label ? ` (${item.label})` : ''} dejará de poder guardar mediciones.`,
+              yesText: 'Sí, revocar',
+              noText: 'No, mantener',
+              onYes: () => {
+                const updated = loadAllowedCodes().filter((c) => c.code !== item.code);
                 saveAllowedCodes(updated);
-                renderAllowedCodesList();
-                showToast('Acceso revocado', `El código ${codeToRemove} fue eliminado.`);
+                renderAllowedCodes();
+                updateOperatorAliasHint();
+                showToast('Acceso revocado', `Código ${item.code} eliminado.`);
               }
             });
           });
+          el.allowedCodesList.appendChild(row);
         });
       }
 
-      // Copiar Apps Script al portapapeles (compatible con iframes)
-      function copyGasScript() {
-        try {
-          const ta = document.createElement('textarea');
-          ta.value = GOOGLE_APPS_SCRIPT_SOURCE;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          document.execCommand('copy');
-          document.body.removeChild(ta);
-          showToast('Script copiado', 'Pegalo en script.google.com e implementalo como App web.');
-        } catch (err) {
-          showToast('No se pudo copiar', 'Seleccioná el texto manualmente para copiarlo.');
+      function exportCsv() {
+        const records = loadRecords();
+        const dates = Object.keys(records).sort();
+        if (dates.length === 0) {
+          showToast('Sin datos para exportar', 'Cargá o sincronizá al menos un registro.');
+          return;
         }
+
+        const lines = ['Fecha,Turno,SP02,Observación,Operador,Actualizado'];
+        const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+
+        dates.forEach((dateISO) => {
+          const dmy = formatISOToDMY(dateISO);
+          SHIFTS.forEach((shift) => {
+            const rec = records[dateISO] && records[dateISO][shift];
+            const sp02Val = rec ? normalizeSp02Value(rec.sp02) : '';
+            lines.push([
+              csvEscape(dmy),
+              csvEscape(shift),
+              csvEscape(sp02Val),
+              csvEscape(rec ? rec.observation : ''),
+              csvEscape(rec ? rec.userCode : ''),
+              csvEscape(rec ? rec.timestamp : '')
+            ].join(','));
+          });
+        });
+
+        const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `registroSPO2_${getTodayISO()}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('CSV exportado', 'Listo para abrir en Google Sheets o Excel.');
       }
 
       // =========================================================================
-      // 10. SOPORTE PWA PARA CHROME MÓVIL
+      // 9. SOPORTE PWA PARA CHROME MÓVIL
       // =========================================================================
       function setupPWA() {
         try {
-          const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#000000"/><path d="M64 256h96l56-144 80 288 56-144h96" fill="none" stroke="#10b981" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-          const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+          const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#000000"/><rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="#10b981" stroke-width="20"/><path d="M96 266h82l44-120 68 220 44-100h82" fill="none" stroke="#10b981" stroke-width="32" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+          const iconDataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
 
           const manifest = {
             name: 'Registro SP02',
             short_name: 'SP02',
-            start_url: '.',
+            start_url: location.href,
             display: 'standalone',
             background_color: '#000000',
             theme_color: '#000000',
             icons: [
-              { src: iconUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
-              { src: iconUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+              { src: iconDataUrl, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' },
+              { src: iconDataUrl, sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable' }
             ]
           };
 
           const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestUrl = URL.createObjectURL(manifestBlob);
           const link = document.createElement('link');
           link.rel = 'manifest';
-          link.href = URL.createObjectURL(manifestBlob);
+          link.href = manifestUrl;
           document.head.appendChild(link);
-        } catch (e) {
-          // Ignorar en entornos restringidos
-        }
+        } catch (_) {}
 
         window.addEventListener('beforeinstallprompt', (e) => {
           e.preventDefault();
@@ -1842,71 +1867,105 @@ function doPost(e) {
       }
 
       // =========================================================================
-      // 11. INICIALIZACIÓN Y EVENTOS
+      // 10. EVENTOS E INICIALIZACIÓN
       // =========================================================================
-      function init() {
-        // Fecha actual y turno preseleccionado
-        el.inputDate.value = getLocalTodayISO();
-        updateDateBadge();
-        renderShiftButtons();
-        renderObservationChips();
-        loadCachedUserCodeUI();
-        el.gasCodePreview.textContent = GOOGLE_APPS_SCRIPT_SOURCE;
-        setupPWA();
-
-        // Fecha
-        el.inputDate.addEventListener('change', updateDateBadge);
-        el.btnToday.addEventListener('click', () => {
-          el.inputDate.value = getLocalTodayISO();
-          updateDateBadge();
-          selectedShift = getShiftByCurrentHour();
-          renderShiftButtons();
-          el.shiftAutoHint.textContent = 'Preseleccionado según hora';
+      function bindEvents() {
+        el.inputDate.addEventListener('change', () => {
+          el.dateDisplayBadge.textContent = formatISOToDMY(el.inputDate.value);
         });
+        el.btnToday.addEventListener('click', () => setDateValue(getTodayISO()));
 
-        // Turno
         el.shiftBtns.forEach((btn) => {
-          btn.addEventListener('click', () => {
-            selectedShift = btn.dataset.shift;
-            renderShiftButtons();
-            el.shiftAutoHint.textContent = 'Seleccionado manualmente';
-          });
+          btn.addEventListener('click', () => selectShift(btn.dataset.shift, false));
         });
 
-        // Botones - y + para SP02
-        el.btnSp02Minus.addEventListener('click', () => {
-          el.inputSp02.value = clampSp02((parseInt(el.inputSp02.value, 10) || 96) - 1);
-        });
-        el.btnSp02Plus.addEventListener('click', () => {
-          el.inputSp02.value = clampSp02((parseInt(el.inputSp02.value, 10) || 96) + 1);
-        });
+        el.btnSp02Minus.addEventListener('click', () => adjustSp02(el.inputSp02, -1));
+        el.btnSp02Plus.addEventListener('click', () => adjustSp02(el.inputSp02, 1));
 
-        // Limpiar observación
         el.btnClearObs.addEventListener('click', () => {
-          selectedPosition = '';
-          selectedSupport = '';
+          selectedPos = '';
+          selectedSup = '';
           el.inputObs.value = '';
           renderObservationChips();
         });
 
-        // Código de operador (solo dígitos, mínimo 3)
         el.inputUserCode.addEventListener('input', () => {
           el.inputUserCode.value = el.inputUserCode.value.replace(/\D/g, '');
+          updateOperatorAliasHint();
         });
+
         el.btnEditUserCode.addEventListener('click', () => {
           el.inputUserCode.readOnly = false;
-          el.inputUserCode.classList.remove('opacity-80');
+          el.inputUserCode.classList.remove('opacity-75');
           el.cachedCodeBadge.classList.add('hidden');
+          el.btnEditUserCode.classList.add('hidden');
           el.inputUserCode.focus();
           el.inputUserCode.select();
         });
 
-        // Envío de formulario y Preview
-        el.form.addEventListener('submit', handleFormSubmit);
-        el.btnCancelPreview.addEventListener('click', closePreviewModal);
-        el.btnConfirmPreview.addEventListener('click', handleConfirmPreview);
+        // Envío del formulario principal -> Preview
+        el.form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          showFormError('');
 
-        // Modal Confirmación Sí / No
+          const dateISO = el.inputDate.value;
+          const sp02Num = parseInt(el.inputSp02.value, 10);
+          const observation = el.inputObs.value.trim();
+          const rawUserCode = el.inputUserCode.value.trim();
+
+          if (!dateISO) return showFormError('Seleccioná una fecha válida.');
+          if (!selectedShift) return showFormError('Seleccioná un turno.');
+          if (isNaN(sp02Num) || sp02Num < 50 || sp02Num > 100) {
+            return showFormError('Ingresá una medición SP02 entre 50 y 100.');
+          }
+          if (!/^\d{3,}$/.test(rawUserCode)) {
+            return showFormError('El código de operador debe tener al menos 3 dígitos.');
+          }
+          if (!isCodeAuthorized(rawUserCode)) {
+            return showFormError('Código no autorizado. Solicitá el alta al administrador.');
+          }
+
+          const operatorName = resolveOperatorName(rawUserCode);
+
+          openPreviewModal({
+            dateISO,
+            shift: selectedShift,
+            sp02: sp02Num,
+            observation,
+            rawUserCode,
+            operatorName
+          });
+        });
+
+        // Preview modal botones
+        el.btnCancelPreview.addEventListener('click', () => {
+          pendingRecord = null;
+          closePreviewModal();
+        });
+
+        el.btnConfirmPreview.addEventListener('click', () => {
+          if (!pendingRecord) return;
+          const rec = pendingRecord;
+          pendingRecord = null;
+          closePreviewModal();
+
+          const records = loadRecords();
+          const alreadyExists = !!(records[rec.dateISO] && records[rec.dateISO][rec.shift]);
+
+          if (alreadyExists) {
+            openConfirmModal({
+              title: 'Ya existe un registro',
+              message: `Ya hay una medición guardada para ${formatISOToDMY(rec.dateISO)} (${rec.shift}). ¿Deseás sobreescribirla con los nuevos datos?`,
+              yesText: 'Sí, sobreescribir',
+              noText: 'No, cancelar',
+              onYes: () => commitRecord(rec, true)
+            });
+          } else {
+            commitRecord(rec, false);
+          }
+        });
+
+        // Confirm Sí/No modal
         el.btnConfirmNo.addEventListener('click', closeConfirmModal);
         el.btnConfirmYes.addEventListener('click', () => {
           const cb = confirmCallback;
@@ -1914,131 +1973,194 @@ function doPost(e) {
           if (typeof cb === 'function') cb();
         });
 
-        // Acceso Admin
-        el.btnOpenHistory.addEventListener('click', () => {
-          el.inputAdminCode.value = '';
-          el.authErrorMsg.classList.add('hidden');
-          el.authModal.classList.remove('hidden');
-          el.authModal.classList.add('flex');
-          setTimeout(() => el.inputAdminCode.focus(), 80);
-        });
-
-        el.btnCancelAuth.addEventListener('click', () => {
-          el.authModal.classList.add('hidden');
-          el.authModal.classList.remove('flex');
-        });
-
+        // Auth modal
+        el.btnOpenHistory.addEventListener('click', openAuthModal);
+        el.btnCancelAuth.addEventListener('click', closeAuthModal);
         el.inputAdminCode.addEventListener('input', () => {
           el.inputAdminCode.value = el.inputAdminCode.value.replace(/\D/g, '').slice(0, 5);
           el.authErrorMsg.classList.add('hidden');
         });
-
         el.authForm.addEventListener('submit', (e) => {
           e.preventDefault();
           const code = el.inputAdminCode.value.trim();
-          if (!verifyAdminCode(code)) {
+          if (verifyAdminCode(code)) {
+            closeAuthModal();
+            openAdminModal(code);
+          } else {
             el.authErrorMsg.classList.remove('hidden');
-            el.inputAdminCode.value = '';
-            el.inputAdminCode.focus();
-            return;
+            el.inputAdminCode.select();
           }
-          sessionAdminCode = code;
-          el.authModal.classList.add('hidden');
-          el.authModal.classList.remove('flex');
-
-          el.adminModal.classList.remove('hidden');
-          el.adminModal.classList.add('flex');
-          switchAdminTab('history');
-          renderHistoryTable();
-          scrollHistoryToBottom();
-          fetchHistoryFromDrive(sessionAdminCode);
         });
 
-        // Panel Admin tabs y cierre
-        el.btnCloseAdmin.addEventListener('click', () => {
-          el.adminModal.classList.add('hidden');
-          el.adminModal.classList.remove('flex');
-        });
+        // Admin modal tabs & cierre
+        el.btnCloseAdmin.addEventListener('click', closeAdminModal);
         el.adminTabBtns.forEach((btn) => {
           btn.addEventListener('click', () => switchAdminTab(btn.dataset.adminTab));
         });
-        el.btnRefreshDrive.addEventListener('click', () => fetchHistoryFromDrive(sessionAdminCode));
-        el.btnExportCsv.addEventListener('click', exportHistoryToCSV);
-
-        // Modal Editar registro
-        el.btnEditMinus.addEventListener('click', () => {
-          el.editSp02.value = clampSp02((parseInt(el.editSp02.value, 10) || 96) - 1);
+        el.btnRefreshDrive.addEventListener('click', () => {
+          if (activeAdminCode) fetchFromDriveAndMerge(activeAdminCode);
         });
-        el.btnEditPlus.addEventListener('click', () => {
-          el.editSp02.value = clampSp02((parseInt(el.editSp02.value, 10) || 96) + 1);
-        });
-        el.btnCancelEdit.addEventListener('click', closeEditModal);
-        el.btnSaveEdit.addEventListener('click', handleSaveEditClick);
+        el.btnExportCsv.addEventListener('click', exportCsv);
 
-        // Agregar código autorizado
+        // Gestión de códigos autorizados + Alias
         el.newAllowedCode.addEventListener('input', () => {
           el.newAllowedCode.value = el.newAllowedCode.value.replace(/\D/g, '');
+          el.accessErrorMsg.classList.add('hidden');
         });
         el.addCodeForm.addEventListener('submit', (e) => {
           e.preventDefault();
-          el.accessErrorMsg.classList.add('hidden');
-          const code = el.newAllowedCode.value.replace(/\D/g, '');
+          const code = el.newAllowedCode.value.trim();
           const label = el.newAllowedLabel.value.trim();
-          if (code.length < 3) {
+
+          if (!/^\d{3,}$/.test(code)) {
             el.accessErrorMsg.textContent = 'El código debe tener al menos 3 dígitos numéricos.';
             el.accessErrorMsg.classList.remove('hidden');
             return;
           }
+
           const list = loadAllowedCodes();
-          if (list.some((item) => item.code === code)) {
-            el.accessErrorMsg.textContent = 'Ese código ya está autorizado.';
-            el.accessErrorMsg.classList.remove('hidden');
-            return;
+          const existingIdx = list.findIndex((c) => c.code === code);
+          if (existingIdx !== -1) {
+            list[existingIdx].label = label;
+            saveAllowedCodes(list);
+            showToast('Alias actualizado', `Código ${code} → ${label || 'sin alias'}`);
+          } else {
+            list.push({ code, label });
+            saveAllowedCodes(list);
+            showToast('Código habilitado', `${code}${label ? ` (${label})` : ''}`);
           }
-          list.push({ code, label });
-          saveAllowedCodes(list);
+
           el.newAllowedCode.value = '';
           el.newAllowedLabel.value = '';
-          renderAllowedCodesList();
-          showToast('Código habilitado', `Operador ${code} agregado.`);
+          el.accessErrorMsg.classList.add('hidden');
+          renderAllowedCodes();
+          updateOperatorAliasHint();
         });
 
-        // Drive script copy y prueba de URL
-        el.btnCopyGas.addEventListener('click', copyGasScript);
+        // Drive tab acciones
         el.btnTestDriveUrl.addEventListener('click', () => {
           const endpoint = getSyncEndpoint();
           if (!endpoint.startsWith('https://')) {
-            showToast('Drive no configurado', 'Falta la URL del Apps Script.');
+            showToast('URL no configurada', 'Configurá el endpoint de Apps Script en index.html.');
             return;
           }
-          const sep = endpoint.includes('?') ? '&' : '?';
-          const testUrl = `${endpoint}${sep}code=${encodeURIComponent(sessionAdminCode)}`;
-          window.open(testUrl, '_blank', 'noopener');
+          window.open(`${endpoint}?action=history&code=${encodeURIComponent(activeAdminCode)}`, '_blank', 'noopener');
         });
 
-        // Modal ayuda PWA
+        el.btnCopyGas.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(GOOGLE_APPS_SCRIPT_SOURCE);
+            showToast('Script copiado', 'Pegalo en Code.gs en script.google.com y publicá Nueva versión.');
+          } catch (_) {
+            showToast('No se pudo copiar automático', 'Seleccioná el texto del recuadro y copialo manualmente.');
+          }
+        });
+
+        // Edit modal (Admin)
+        el.btnEditMinus.addEventListener('click', () => adjustSp02(el.editSp02, -1));
+        el.btnEditPlus.addEventListener('click', () => adjustSp02(el.editSp02, 1));
+        el.btnCancelEdit.addEventListener('click', closeEditModal);
+
+        el.btnSaveEdit.addEventListener('click', () => {
+          if (!editingContext) return;
+          const sp02Num = parseInt(el.editSp02.value, 10);
+          const obs = el.editObs.value.trim();
+          const rawUser = el.editUser.value.trim();
+
+          if (isNaN(sp02Num) || sp02Num < 50 || sp02Num > 100) {
+            el.editErrorMsg.textContent = 'Ingresá un valor SP02 entre 50 y 100.';
+            el.editErrorMsg.classList.remove('hidden');
+            return;
+          }
+          if (!rawUser) {
+            el.editErrorMsg.textContent = 'Ingresá el alias o código del operador.';
+            el.editErrorMsg.classList.remove('hidden');
+            return;
+          }
+
+          const operatorName = resolveOperatorName(rawUser);
+          const { dateISO, shift, existing } = editingContext;
+          const prevSummary = existing
+            ? `${normalizeSp02Value(existing.sp02)}% · ${existing.observation || 'Sin obs.'} · Op: ${existing.userCode || '—'}`
+            : 'Sin registro previo';
+          const newSummary = `${sp02Num}% · ${obs || 'Sin obs.'} · Op: ${operatorName}`;
+
+          openConfirmModal({
+            title: '¿Confirmar corrección?',
+            message: `Se actualizará ${formatISOToDMY(dateISO)} (${shift}) en la app y en Google Drive.`,
+            extraHtml: `
+              <div class="text-neutral-400"><strong class="text-neutral-300">Anterior:</strong> ${escapeHtml(prevSummary)}</div>
+              <div class="text-emerald-400"><strong class="text-emerald-300">Nuevo:</strong> ${escapeHtml(newSummary)}</div>
+            `,
+            yesText: 'Sí, guardar cambio',
+            noText: 'No, volver',
+            onYes: () => {
+              const records = loadRecords();
+              if (!records[dateISO]) records[dateISO] = {};
+              const timestamp = new Date().toISOString();
+              records[dateISO][shift] = {
+                sp02: sp02Num,
+                observation: obs,
+                userCode: operatorName,
+                timestamp
+              };
+              saveRecords(records);
+
+              syncToDriveInBackground({
+                action: 'edit',
+                dateISO,
+                shift,
+                sp02: sp02Num,
+                observation: obs,
+                obs,
+                operatorName,
+                operador: operatorName,
+                userCode: operatorName,
+                user: operatorName,
+                timestamp
+              });
+
+              closeEditModal();
+              renderHistoryTable(false);
+              showToast('Registro actualizado', `${formatISOToDMY(dateISO)} · ${shift} → ${sp02Num}% (${operatorName})`);
+            }
+          });
+        });
+
+        // PWA Help modal
         el.btnPwaHelp.addEventListener('click', () => {
           el.pwaHelpModal.classList.remove('hidden');
           el.pwaHelpModal.classList.add('flex');
         });
-        const closeHelp = () => {
+        const closePwaHelp = () => {
           el.pwaHelpModal.classList.add('hidden');
           el.pwaHelpModal.classList.remove('flex');
         };
-        el.btnClosePwaHelp.addEventListener('click', closeHelp);
-        el.btnPwaHelpOk.addEventListener('click', closeHelp);
-
-        // Estado inicial del indicador de Drive
-        if (getSyncEndpoint().startsWith('https://')) {
-          updateSyncStatusIndicator('synced', 'Drive configurado');
-          el.driveConfigBadge.textContent = 'Conectado';
-        } else {
-          updateSyncStatusIndicator('local', 'Guardado local');
-          el.driveConfigBadge.textContent = 'Pendiente';
-        }
+        el.btnClosePwaHelp.addEventListener('click', closePwaHelp);
+        el.btnPwaHelpOk.addEventListener('click', closePwaHelp);
       }
 
-      window.addEventListener('DOMContentLoaded', init);
+      function init() {
+        setDateValue(getTodayISO());
+        selectShift(getCurrentShiftByHour(), true);
+        renderObservationChips();
+        initCachedUserCode();
+        el.gasCodePreview.textContent = GOOGLE_APPS_SCRIPT_SOURCE;
+
+        const endpoint = getSyncEndpoint();
+        if (endpoint.startsWith('https://')) {
+          updateSyncStatusIndicator('synced', 'Drive conectado');
+          el.driveConfigBadge.textContent = 'Conectado';
+        } else {
+          updateSyncStatusIndicator('local', 'Modo local');
+          el.driveConfigBadge.textContent = 'Pendiente';
+        }
+
+        bindEvents();
+        setupPWA();
+      }
+
+      init();
     })();
   </script>
 </body>
